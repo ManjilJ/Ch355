@@ -381,7 +381,7 @@ export default function ChessLedger() {
   const [annotations, setAnnotations] = useState({});
   const [dragSq, setDragSq] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
-
+  const [sheetScale, setSheetScale] = useState(1);
   // library / playback
   const [mode, setMode] = useState("freeplay");
   const [library, setLibrary] = useState(seedGames);
@@ -481,6 +481,8 @@ export default function ChessLedger() {
   useEffect(() => { autoNextRef.current = autoNext; }, [autoNext]);
   useEffect(() => { libraryRef.current = library; }, [library]);
   useEffect(() => { activeGameRef.current = activeGame; }, [activeGame]);
+
+  const scoresheetGridCols = `${Math.round(42 * sheetScale)}px ${Math.round(76 * sheetScale)}px ${Math.round(76 * sheetScale)}px 1fr`;
 
   const activeStrtPos = activeGame ? activeGame.chsGm.StrtPos : customStrtPos;
   const activeStartColor = activeGame ? "w" : customStartColor;
@@ -2463,7 +2465,9 @@ export default function ChessLedger() {
       <div className="ledger-layout">
         {/* Board */}
         <div className={`board-col ${is3D ? "mode-3d" : ""}`}>
-          <div className="ad-annot-banner">
+          <div className="ad-annot-banner" onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
+            onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
+          >
             {currentAdAnnot || currentAnnot || (
               <span style={{ opacity: 0.45, fontStyle: "normal" }}>No annotation for this move</span>
             )}
@@ -2892,18 +2896,41 @@ export default function ChessLedger() {
           </div>
 
           <div className="scoresheet">
-            <div className="scoresheet-head">
-              <div>#</div><div>White</div><div>Black</div><div>Annot</div>
+            <div className="scoresheet-head" style={{ gridTemplateColumns: scoresheetGridCols }}>
+              <div>#</div><div>White</div><div>Black</div>  <div>
+                Annot{" "}
+                <button
+                  type="button"
+                  className="btn small"
+                  style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "4px" }}
+                  onClick={() => setSheetScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
+                  title="Decrease text size"
+                >
+                  -
+                </button>
+                <button
+                  type="button"
+                  className="btn small"
+                  style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "3px" }}
+                  onClick={() => setSheetScale((s) => Math.min(1.8, Number((s + 0.1).toFixed(1))))}
+                  title="Increase text size"
+                >
+                  +
+                </button>
+              </div>
             </div>
             <div className="scoresheet-body">
               {rows.length === 0 && (
-                <div className="scoresheet-row">
+                <div className="scoresheet-row" style={{ fontSize: `${13 * sheetScale}px` }}>
                   <div className="mv-no">—</div><div /><div /><div style={{ color: "var(--ink-soft)" }}>no moves yet</div>
                 </div>
               )}
               {rows.map((r) => (
                 <div key={r.moveNo} style={{ display: "contents" }}>
-                  <div className="scoresheet-row" data-moveno={r.moveNo}>
+                  <div className="scoresheet-row" data-moveno={r.moveNo} style={{
+                    gridTemplateColumns: scoresheetGridCols,
+                    fontSize: `${13 * sheetScale}px`,
+                  }}>
                     <div className="mv-no">{r.moveNo}.</div>
                     <div
                       className={`mv-cell ${plyIndex === r.whIndex ? "active" : ""} ${r.wh.includes("x") ? "captured-move" : ""}`}
@@ -2929,9 +2956,10 @@ export default function ChessLedger() {
                         rows={3}
                         style={{
                           resize: "none",
-                          height: "54px",
+                          height: `${54 * sheetScale}px`,
+                          fontSize: `${12 * sheetScale}px`,
+                          lineHeight: `${18 * sheetScale}px`,
                           overflowY: "auto",
-                          lineHeight: "18px",
                           width: "100%",
                           display: "block",
                         }}
@@ -2940,7 +2968,9 @@ export default function ChessLedger() {
                   </div>
                   {r.adAnnot && (
                     <div className="scoresheet-row" data-moveno={r.moveNo}>
-                      <div className="adannot-row">{r.adAnnot}</div>
+                      <div className="adannot-row" style={{ fontSize: `${11 * sheetScale}px` }}>
+                        {r.adAnnot}
+                      </div>
                     </div>
                   )}
                 </div>
