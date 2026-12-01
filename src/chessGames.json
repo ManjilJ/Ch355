@@ -7808,7 +7808,7 @@
         "MoveNo": "17",
         "Wh": "a2-a3",
         "Bl": "d8-d7",
-        "Annot": "White shores up the b4-square to prevent hostile knight incursions. Black connects the rooks and unblocks the back rank, preparing a relentless queenside assault.",
+        "Annot": "White shores up the b4-square to prevent hostile knight incursions. Black centralizes the queen to d7, reinforcing the advanced d4-pawn and coordinating forces for a relentless queenside assault.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -7853,7 +7853,7 @@
         "MoveNo": "22",
         "Wh": "d1-e1",
         "Bl": "a8-c8",
-        "Annot": "White doubles rooks along the e-file to seek central counterplay. Black mobilizes his remaining rook to the c-file, training heavy artillery directly on White's king.",
+        "Annot": "White shifts the rook to the semi-open e-file to bolster the centralized knight and seek central counterplay. Black mobilizes his remaining rook to the c-file, training heavy artillery directly on White's king.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
