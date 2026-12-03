@@ -7885,5 +7885,448 @@
         "RtfAnnot": ""
       }
     ]
+  },
+  {
+    "chsGm": {
+      "Id": 32,
+      "GName": "Sindarov Javokhir vs. Gukesh Dommaraju - Game 7, 2 Dec 2026, 7:45 PM (4h 34m), Geneva - French Defense/Exchange Variation",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": ""
+    },
+    "moves": [
+      {
+        "Id": 32,
+        "MoveNo": "1",
+        "Wh": "e2-e4",
+        "Bl": "e7-e6",
+        "Annot": "White stakes an immediate claim in the center and liberates two pieces at one stroke. Gukesh responds with the French Defense, opting for a resilient, counter-punching pawn barrier.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "2",
+        "Wh": "d2-d4",
+        "Bl": "d7-d5",
+        "Annot": "White builds a classical pawn center to dominate the central squares. Black strikes back instantly at White's center with the thematic d5 thrust.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "3",
+        "Wh": "e4xd5",
+        "Bl": "e6xd5",
+        "Annot": "Sindarov chooses the Exchange Variation, immediately releasing central tension to steer into symmetrical clarity. Black recaptures toward the center, opening harmonious diagonals for both bishops.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "4",
+        "Wh": "g1-f3",
+        "Bl": "b8-c6",
+        "Annot": "White develops the king's knight toward the center, exercising control over the critical e5-square. Black mobilizes his queen's knight to pressure d4 and contest central territory.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "5",
+        "Wh": "b1-c3",
+        "Bl": "g8-e7",
+        "Annot": "White brings out another minor piece, increasing his influence over the d5-point. Black develops the knight to e7, prudently keeping the c-pawn free while preparing kingside maneuvering.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "6",
+        "Wh": "h2-h3",
+        "Bl": "e7-g6",
+        "Annot": "White plays a useful prophylactic nudge to permanently deny Black's pieces the irritating g4-square. Black transfers the knight to g6, clearing e7 for the bishop and aiming at the f4-outpost.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "7",
+        "Wh": "a2-a3",
+        "Bl": "c8-f5",
+        "Annot": "White prevents any future pins on b4 while laying the groundwork for queenside space. Gukesh develops his problem light-squared bishop outside the pawn chain to an active, domineering post.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "8",
+        "Wh": "f1-d3",
+        "Bl": "d8-d7",
+        "Annot": "White offers to neutralize Black's well-posted bishop along the critical b1-h7 diagonal. Black reinforces the bishop with the queen, smoothly preparing to castle on the queenside.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "9",
+        "Wh": "d1-e2+",
+        "Bl": "f8-e7",
+        "Annot": "Sindarov delivers a central check to assess Black's defensive alignment. Black calmly interposes the dark-squared bishop, completing kingside piece mobilization.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "10",
+        "Wh": "c1-e3",
+        "Bl": "O-O-O",
+        "Annot": "White develops his remaining bishop to connect the heavy artillery along the back rank. Gukesh whisks his monarch into queenside castle safety, eyeing active play down the central files.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "11",
+        "Wh": "O-O-O",
+        "Bl": "h7-h5",
+        "Annot": "White castles queenside as well, matching king safety before launching central operations. Black stakes out kingside territory with h5, proactively discouraging White's g2-g4 pawn storm.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "12",
+        "Wh": "d3xf5",
+        "Bl": "d7xf5",
+        "Annot": "White eliminates Black's active bishop to simplify the board and avoid tactical complications. Black recaptures with the queen, keeping an aggressive watch over the kingside dark squares.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "13",
+        "Wh": "e2-d3",
+        "Bl": "f5-d7",
+        "Annot": "Sindarov offers a queen trade to dampen Black's attacking ambitions. Gukesh prudently declines the trade, preserving his most powerful piece to keep dynamic tension alive.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "14",
+        "Wh": "c1-b1",
+        "Bl": "h5-h4",
+        "Annot": "White steps the king to the classic safety square b1, guarding the a2-pawn against surprise tactics. Black clamps down on the kingside with h4, permanently fixing White's g2-pawn in place.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "15",
+        "Wh": "d1-e1",
+        "Bl": "e7-f6",
+        "Annot": "White aligns a rook along the central e-file to exert indirect pressure down the board. Black repositions the bishop to f6, increasing the heat against White's d4-stronghold.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "16",
+        "Wh": "f3-h2",
+        "Bl": "g6-f8",
+        "Annot": "White reroutes the knight toward g4 to challenge Black's centralized bishop. Black responds with a clever knight maneuver toward e6, aiming to reinforce the center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "17",
+        "Wh": "h2-g4",
+        "Bl": "f6-e7",
+        "Annot": "Sindarov plants his steed on g4, attacking the bishop and threatening structural damage. Black retreats the bishop to e7, preserving the valuable piece from an unfavorable exchange.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "18",
+        "Wh": "f2-f4",
+        "Bl": "f7-f5",
+        "Annot": "White aggressively expands on the kingside to carve out an outpost on e5. Gukesh immediately clamps down with f5, halting White's pawn wave at the cost of the e5-square.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "19",
+        "Wh": "g4-e5",
+        "Bl": "c6xe5",
+        "Annot": "White plants his knight into the juicy e5-outpost with a direct attack on Black's queen. Black promptly eliminates the menacing invader before it can do permanent harm.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "20",
+        "Wh": "f4xe5",
+        "Bl": "g7-g6",
+        "Annot": "White recaptures with the pawn, establishing a firm central wedge on e5 while threatening Black's f5-pawn with the queen. Black responds with g6, anchoring the f5-pawn and fortifying the kingside pawn chain.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "21",
+        "Wh": "c3-e2",
+        "Bl": "d7-c6",
+        "Annot": "White redirects the knight toward f4 to target Black's kingside pawn structure. Black centralizes the queen to c6, pinning down White's queenside and eyeing lateral invasion routes.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "22",
+        "Wh": "e1-g1",
+        "Bl": "c6-c4",
+        "Annot": "Sindarov prepares the thematic g2-g4 pawn break by swinging the rook behind the g-pawn. Black offers a queen exchange to alleviate defensive pressure, even at the cost of structural concessions.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "23",
+        "Wh": "d3xc4",
+        "Bl": "d5xc4",
+        "Annot": "White accepts the trade to extinguish Black's queen and steer into an endgame. Black recaptures on c4 toward the flank, accepting doubled pawns in exchange for active piece play.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "24",
+        "Wh": "g2-g4",
+        "Bl": "h4xg3 ep",
+        "Annot": "White detonates the kingside with g4 to shatter Black's defensive barrier. Black snatches the pawn en passant, blowing open lines for rook activity along the h-file.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "25",
+        "Wh": "g1xg3",
+        "Bl": "h8-h4",
+        "Annot": "White recaptures with the rook, establishing menacing pressure against the g6-pawn. Black activates his rook aggressively along the fourth rank, targeting the sensitive d4-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "26",
+        "Wh": "h1-f1",
+        "Bl": "c7-c5",
+        "Annot": "White aligns his rooks to intensify pressure on Black's f-file pawn. Black counterpunches in the center with c5, undermining White's central foundation.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "27",
+        "Wh": "d4xc5",
+        "Bl": "d8-d5",
+        "Annot": "Sindarov captures on c5 to isolate Black's central pawns and open the d-file. Gukesh activates his central rook, applying double pressure against the vulnerable e5-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "28",
+        "Wh": "e5-e6",
+        "Bl": "d5-e5",
+        "Annot": "White pushes his passed pawn forward to disorganize Black's coordination. Black shifts the rook to e5, attacking White's bishop while blockading the advanced runner.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "29",
+        "Wh": "e2-c3",
+        "Bl": "a7-a6",
+        "Annot": "White brings the knight to c3 to guard key infiltration squares on the queenside. Black calmly takes away the b5-square from White's pieces, maintaining defensive vigilance.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "30",
+        "Wh": "b1-a2",
+        "Bl": "c8-d8",
+        "Annot": "White tucks the king onto the safe a2-square to avoid any future back-rank checks. Black centralizes the king toward d8, preparing to round up White's overextended e6-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "31",
+        "Wh": "f1-d1+",
+        "Bl": "d8-e8",
+        "Annot": "White seizes the open d-file with check to harass the displaced monarch. Black steps back to e8, keeping the king sheltered while leaving White's pawn isolated.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "32",
+        "Wh": "c3-d5",
+        "Bl": "f8xe6",
+        "Annot": "White leaps forward with the knight, menacing an invasion on c7. Gukesh snatches the dangerous passed pawn, restoring material balance with tactical precision.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "33",
+        "Wh": "g3xg6",
+        "Bl": "h4xh3",
+        "Annot": "White eliminates the g6-pawn, activating his rook deep along the sixth rank. Black retaliates by snapping up the h3-pawn, creating a dangerous passed h-pawn of his own.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "34",
+        "Wh": "e3-g1",
+        "Bl": "h3-h1",
+        "Annot": "White drops the bishop back to safety while aiming to unravel his pinned pieces. Black pins White's back rank by invading deeply with the rook to h1.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "35",
+        "Wh": "g6-g8+",
+        "Bl": "e7-f8",
+        "Annot": "Sindarov delivers a stinging back-rank check to disrupt Black's piece harmony. Black parries by interposing the bishop, maintaining absolute king safety.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "36",
+        "Wh": "g8-g2",
+        "Bl": "f5-f4",
+        "Annot": "Javokhir retreats the rook to cover the second rank and unpin the bishop. Black pushes his dangerous passed pawn forward, creating immense counter-threats in the endgame.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "37",
+        "Wh": "d5-f6+",
+        "Bl": "e8-f7",
+        "Annot": "White fires off an intermediate knight check to drive the black king into the open. Gukesh steps the king to f7, attacking the knight while backing his advanced pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "38",
+        "Wh": "f6-d7",
+        "Bl": "e5-f5",
+        "Annot": "White maneuvers the knight to d7, attacking the rook and contesting the center. Black shifts the rook to f5, placing heavy support behind the dangerous f-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "39",
+        "Wh": "d7xf8",
+        "Bl": "e6xf8",
+        "Annot": "White eliminates Black's well-posted bishop to reduce the opponent's attacking resources. Black recaptures with the knight, maintaining coordination between his remaining pieces.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "40",
+        "Wh": "g2-g4",
+        "Bl": "f4-f3",
+        "Annot": "White attacks the advanced f-pawn to slow its relentless march toward promotion. Black fearlessly pushes the pawn to f3, only two steps away from becoming a new queen.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "41",
+        "Wh": "d1-d4",
+        "Bl": "f3-f2",
+        "Annot": "White centralizes his rook to d4 to blockade the pawn and control the fourth rank. Black uncorks the brilliant pawn thrust f2, forcing White to part with material to stop promotion.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "42",
+        "Wh": "g1xf2",
+        "Bl": "f5xf2",
+        "Annot": "White gives up the bishop to eliminate the lethal passed pawn. Black recaptures on f2, securing a ferocious rook outpost on the second rank.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "43",
+        "Wh": "d4xc4",
+        "Bl": "f8-e6",
+        "Annot": "White captures on c4 to establish an outside passed pawn on the queenside. Black repositions the knight to e6, targeting White's isolated pawns.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "44",
+        "Wh": "c5-c6",
+        "Bl": "b7xc6",
+        "Annot": "White thrusts the c-pawn forward to create a diversion and break Black's structure. Black recaptures on c6, neutralizing White's queenside ambitions.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "45",
+        "Wh": "c4xc6",
+        "Bl": "a6-a5",
+        "Annot": "White restores material equality by capturing the c6-pawn. Black safeguards his flank pawn, eliminating any remaining targets on the queenside.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "46",
+        "Wh": "g4-e4",
+        "Bl": "e6-f4",
+        "Annot": "White centralizes the rook to e4, challenging Black's knight and restricting its mobility. Black maneuvers the knight to f4, using tactical agility to parry White's threats.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "47",
+        "Wh": "e4-c4",
+        "Bl": "f4-e6",
+        "Annot": "White shifts the rook back to c4, probing for any crack in Black's defense. Black returns the knight to e6, demonstrating unbreakable defensive harmony.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 32,
+        "MoveNo": "48",
+        "Wh": "c4-e4",
+        "Bl": "e6-f4",
+        "Annot": "White repeats the rook maneuver to test Black's resolve one last time. Black responds with the same resilient knight leap, sealing an exhausting and masterful draw.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
   }
 ]

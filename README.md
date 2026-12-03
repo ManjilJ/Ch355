@@ -18,7 +18,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **🔴 Glowing Check Indicator:** The King's square pulses in bright glowing red whenever placed in check or checkmate.
 * **🤴 Checkmated King:** The losing King's piece visibly topples over (90°) the moment checkmate is delivered.
 * **🔃 Flip Board:** View the board from either side — flips which color sits at the bottom without affecting game state, move history, or any other feature.
-
+* **🔍 Scalable Scoresheet (+/-):** Scale the move numbers, moves, and annotation text on the fly with `+` / `-` buttons for optimal readability.
 
 ---
 
