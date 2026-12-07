@@ -7500,7 +7500,7 @@
         "MoveNo": "31",
         "Wh": "f2-f3",
         "Bl": "d5-d2",
-        "Annot": "White fortifies the e4-pawn while limiting Black's central entries. Black invades down to the second rank with the queen, generating critical threats against White's camp.",
+        "Annot": "White shores up the center and limits central entries. Gukesh commits the decisive blunder of the match by offering a queen trade on the second rank, failing to realize the simplified rook ending is lost when keeping the queen centralized was drawn.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -7527,7 +7527,7 @@
         "MoveNo": "34",
         "Wh": "a1-a8+",
         "Bl": "e8-e7",
-        "Annot": "Sindarov launches a piercing check along the back rank to disrupt Black's coordination. Black steps the king to e7, escaping the check while remaining close to the kingside pawns.",
+        "Annot": "Sindarov launches a piercing check along the back rank to disrupt Black's coordination. Black steps the king to e7, escaping the check but in effect a blunder as rook to d8 was best to keep the king in the center and avoid the back rank invasion.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
