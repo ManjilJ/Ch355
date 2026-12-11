@@ -1471,6 +1471,7 @@ export default function ChessLedger() {
   function undo() {
     setPlyIndex((prev) => Math.max(0, prev - 1));
     setSelected(null);
+    setFlash(null);
   }
 
   function forward() {
@@ -1505,6 +1506,7 @@ export default function ChessLedger() {
     setRunning(false);
     setPlyIndex(Math.max(0, Math.min(plies.length, n)));
     setSelected(null);
+    setFlash(null);
   }
 
   function undoLast() {
@@ -1980,6 +1982,36 @@ export default function ChessLedger() {
           pointer-events: none;
           z-index: 6;
           animation: captureFade 3900ms ease-out forwards;
+        }
+
+      /* Persistent top-right captured piece inset (clears on next ply) */
+        .capture-inset-badge {
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          width: 17px;
+          height: 17px;
+          border-radius: 999px;
+          background: rgba(42, 39, 36, 0.85);
+          border: 1px solid var(--gold);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 11px;
+          line-height: 1;
+          pointer-events: none;
+          z-index: 7;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+          animation: insetPopIn 180ms ease-out;
+        }
+        .capture-inset-badge.for-black {
+          background: rgba(239, 231, 216, 0.24);
+          border-color: var(--oxblood);
+        }
+
+        @keyframes insetPopIn {
+          0% { opacity: 0; transform: scale(0.5); }
+          100% { opacity: 1; transform: scale(1); }
         }
 
         @keyframes flashPulse {
@@ -2591,13 +2623,34 @@ export default function ChessLedger() {
                             </span>
                           </div>
                         )}
-                        {flash?.captureGhost?.sq === sq && (
+                        {/* {flash?.captureGhost?.sq === sq && (
                           <div className="capture-ghost">
                             <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
                               {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
                             </span>
                           </div>
+                        )} */}
+                        {flash?.captureGhost?.sq === sq && (
+                          <>
+                            {/* Existing flying ghost animation */}
+                            <div className="capture-ghost">
+                              <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                              </span>
+                            </div>
+
+                            {/*  persistent top-right inset badge */}
+                            <div
+                              className={`capture-inset-badge ${flash.captureGhost.color === "b" ? "for-black" : ""}`}
+                              title={`Captured ${flash.captureGhost.color === "w" ? "White" : "Black"} ${flash.captureGhost.type.toUpperCase()}`}
+                            >
+                              <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                              </span>
+                            </div>
+                          </>
                         )}
+
                       </div>
                     );
                   })

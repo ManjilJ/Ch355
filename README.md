@@ -9,6 +9,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 ### 🎨 Visuals & Aesthetics
 * **📜 Vintage Parchment Theme:** Warm walnut, felt greens, oxblood accents, and classic typography (*Fraunces* + *JetBrains Mono*).
 * **✨ Trajectory Path Fading:** Moving pieces leave a smooth, color-fading trail along their entire route (origin, intermediate path, and settled square).
+* **🎯 Capture Inset Badge: Displays a compact, high-contrast miniature icon of the captured piece in the top-right corner of the capture square on the 2D board during live play and auto-playback, remaining visible until the next move begins (not supported in 3D view or manual Back/Forward stepping).
 * **⏳ Floating Status & Thinking Badge:** Responsive live-status banner directly over the board, displaying live game status (*Check*, *Checkmate*, *Draw*, and *Computer is thinking…*).
 ### 🎞️ Move Feedback & Board Effects
 * **🟩 Persistent Last-Move Highlight:** The origin and destination squares of the most recent move stay visibly tinted — not a quick flash that vanishes — so it's always clear which move was just played, even while paused waiting for a reply. Only clears when the *next* move overwrites it.
