@@ -381,7 +381,33 @@ export default function ChessLedger() {
   const [annotations, setAnnotations] = useState({});
   const [dragSq, setDragSq] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
+
+  // Separate zoom/scale states:
+  // 1) boardScale: scales the Board floating window
+  // 2) panelScale: scales the Meta, Navigation & Scoresheet floating window
+  // 3) sheetScale: scales the Scoresheet & Annot column text/rows independently inside Window 2
+  const [boardScale, setBoardScale] = useState(1);
+  const [panelScale, setPanelScale] = useState(1);
   const [sheetScale, setSheetScale] = useState(1);
+
+  // Floatable & resizable window coordinates, sizes, active z-index & focus toggle
+  const [boardFocus, setBoardFocus] = useState(false);
+  const [boardPos, setBoardPos] = useState({ x: 20, y: 20 });
+  const [panelPos, setPanelPos] = useState({ x: 520, y: 20 });
+  const [boardSize, setBoardSize] = useState({ w: 486, h: 720 });
+  const [panelSize, setPanelSize] = useState({ w: 540, h: 760 });
+  const [activeFloat, setActiveFloat] = useState("board");
+  const windowActionRef = useRef({
+    action: null, // 'drag' | 'resize'
+    target: null, // 'board' | 'panel'
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+    origW: 0,
+    origH: 0,
+  });
+
   // library / playback
   const [mode, setMode] = useState("freeplay");
   const [library, setLibrary] = useState(seedGames);
@@ -503,14 +529,106 @@ export default function ChessLedger() {
   const currentAdAnnot = currentMoveNo ? annotations[currentMoveNo]?.adAnnot : null;
   const currentAnnot = currentMoveNo ? annotations[currentMoveNo]?.annot : null;
 
+  // Focus & scroll to current ply row ONLY when Focus Inputs (boardFocus) is checked
   useEffect(() => {
-    if (!currentMoveNo) return;
+    if (!currentMoveNo || !boardFocus) return;
     const activeRowEl = document.querySelector(`.scoresheet-row[data-moveno="${currentMoveNo}"]`);
     if (activeRowEl) {
       activeRowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [plyIndex, currentMoveNo]);
+    const currTa = document.querySelector(`textarea[data-annot-moveno="${currentMoveNo}"]`);
+    if (currTa && document.activeElement !== currTa) {
+      currTa.focus({ preventScroll: true });
+    }
+  }, [plyIndex, currentMoveNo, boardFocus]);
 
+  // Global mouse listeners for dragging & resizing the two independent windows
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      const info = windowActionRef.current;
+      if (!info.action || !info.target) return;
+      const dx = e.clientX - info.startX;
+      const dy = e.clientY - info.startY;
+
+      if (info.action === "drag") {
+        const nextX = Math.max(0, info.origX + dx);
+        const nextY = Math.max(0, info.origY + dy);
+        if (info.target === "board") {
+          setBoardPos({ x: nextX, y: nextY });
+        } else if (info.target === "panel") {
+          setPanelPos({ x: nextX, y: nextY });
+        }
+      } else if (info.action === "resize") {
+        if (info.target === "board") {
+          setBoardSize({
+            w: Math.max(320, info.origW + dx),
+            h: Math.max(360, info.origH + dy),
+          });
+        } else if (info.target === "panel") {
+          setPanelSize({
+            w: Math.max(360, info.origW + dx),
+            h: Math.max(360, info.origH + dy),
+          });
+        }
+      }
+    };
+
+    const onMouseUp = () => {
+      windowActionRef.current.action = null;
+      windowActionRef.current.target = null;
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+    };
+  }, []);
+
+  function startWindowDrag(target, e) {
+    setActiveFloat(target);
+    if (["INPUT", "TEXTAREA", "BUTTON", "SELECT", "LABEL"].includes(e.target.tagName)) return;
+    e.preventDefault();
+    const orig = target === "board" ? boardPos : panelPos;
+    windowActionRef.current = {
+      action: "drag",
+      target,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: orig.x,
+      origY: orig.y,
+      origW: 0,
+      origH: 0,
+    };
+  }
+
+  function startWindowResize(target, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setActiveFloat(target);
+    const orig = target === "board" ? boardSize : panelSize;
+    windowActionRef.current = {
+      action: "resize",
+      target,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: 0,
+      origY: 0,
+      origW: orig.w,
+      origH: orig.h,
+    };
+  }
+
+  function resetFloatingWindows() {
+    setBoardPos({ x: 20, y: 20 });
+    setPanelPos({ x: 520, y: 20 });
+    setBoardSize({ w: 486, h: 720 });
+    setPanelSize({ w: 540, h: 760 });
+    setBoardScale(1);
+    setPanelScale(1);
+    setSheetScale(1);
+  }
   useEffect(() => { pauseForRef.current = gameMeta.pauseFor; }, [gameMeta.pauseFor]);
 
   const animMapRef = useRef(new Map());
@@ -1286,7 +1404,6 @@ export default function ChessLedger() {
     setCustomStrtPos("");
     setCustomStartColor("w");
   }
-
   /* --------------------------- position setup ---------------------------- */
 
   function handlePauseForDoubleClick(e) {
@@ -1466,6 +1583,7 @@ export default function ChessLedger() {
     setRunning(false);
     setPlyIndex(0);
     setSelected(null);
+    setFlash(null);
   }
 
   function undo() {
@@ -1483,6 +1601,7 @@ export default function ChessLedger() {
     const THROTTLE_MS = 100;
     const handleKeyDown = (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) && boardFocus) return;
       e.preventDefault();
 
       const now = Date.now();
@@ -1495,12 +1614,13 @@ export default function ChessLedger() {
       } else if (e.key === "ArrowLeft") {
         setPlyIndex((prev) => Math.max(0, prev - 1));
         setSelected(null);
+        setFlash(null);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [plies.length]);
+  }, [plies.length, boardFocus]);
 
   function jumpTo(n) {
     setRunning(false);
@@ -1516,6 +1636,7 @@ export default function ChessLedger() {
     setPlies(next);
     setPlyIndex(next.length);
     setSelected(null);
+    setFlash(null);
   }
 
   function fastForward() {
@@ -1731,48 +1852,89 @@ export default function ChessLedger() {
           background: var(--paper);
           color: var(--ink);
           font-family: 'JetBrains Mono', ui-monospace, monospace;
-          min-height: 100%;
-          padding: 28px 20px 40px;
+          min-height: 100vh;
+          padding: 0;
+          overflow: auto;
         }
 
         .ledger-layout {
+          position: relative;
+          min-height: 100vh;
+          width: 100%;
+        }
+
+        /* Floating, Movable & Resizable Window Shell */
+        .float-window {
+          position: fixed;
+          background: var(--paper);
+          border: 1.5px solid var(--walnut);
+          border-radius: 6px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
           display: flex;
-          gap: 28px;
-          flex-wrap: wrap;
-          align-items: flex-start;
-          margin-top: 22px;
+          flex-direction: column;
+          overflow: hidden;
+          max-width: calc(100vw - 16px);
+          max-height: calc(100vh - 16px);
         }
 
-        .board-col {
-          position: sticky;
-          top: 20px;
-          align-self: flex-start;
-          z-index: 5;
+        .entity-drag-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          background: var(--paper-dim);
+          border-bottom: 1px solid var(--walnut);
+          padding: 6px 10px;
+          font-size: 11px;
+          font-weight: 600;
+          color: var(--walnut-dark);
+          cursor: grab;
+          user-select: none;
+          flex-shrink: 0;
+        }
+        .entity-drag-bar:active {
+          cursor: grabbing;
+          background: var(--gold);
         }
 
-        .board-col:not(.mode-3d) {
+        .float-bar-controls {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+        }
+
+        .float-window-body {
+          flex: 1;
+          overflow: auto;
+          padding: 10px 12px 18px;
+        }
+
+        .zoom-stage {
+          transform-origin: top left;
           width: fit-content;
-          flex: 0 0 auto;
         }
+
+        .float-resize-handle {
+          position: absolute;
+          right: 0;
+          bottom: 0;
+          width: 16px;
+          height: 16px;
+          cursor: nwse-resize;
+          background: linear-gradient(135deg, transparent 50%, var(--walnut) 50%);
+          opacity: 0.7;
+          z-index: 30;
+        }
+        .float-resize-handle:hover {
+          opacity: 1;
+        }
+
         .board-col:not(.mode-3d) .board-wrap {
           width: fit-content;
         }
         .board-col:not(.mode-3d) .ad-annot-banner {
           max-width: 454px;
           box-sizing: border-box;
-        }
-
-        .board-col.mode-3d {
-          flex: 1 1 680px;
-          max-width: 70%;
-          width: auto;
-        }
-  
-        .side-panel { flex: 1; min-width: 340px; }
-        .side-panel.mode-3d {
-          flex: 1 1 280px;
-          max-width: 30%;
-          min-width: 260px;
         }
 
         .board-wrap {
@@ -1984,7 +2146,7 @@ export default function ChessLedger() {
           animation: captureFade 3900ms ease-out forwards;
         }
 
-      /* Persistent top-right captured piece inset (clears on next ply) */
+        /* Persistent top-right captured piece inset (clears on next ply) */
         .capture-inset-badge {
           position: absolute;
           top: 2px;
@@ -2001,11 +2163,11 @@ export default function ChessLedger() {
           line-height: 1;
           pointer-events: none;
           z-index: 7;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
           animation: insetPopIn 180ms ease-out;
         }
         .capture-inset-badge.for-black {
-          background: rgba(239, 231, 216, 0.24);
+          background: rgba(239, 231, 216, 0.94);
           border-color: var(--oxblood);
         }
 
@@ -2146,7 +2308,7 @@ export default function ChessLedger() {
         .btn:disabled { opacity: 0.4; cursor: default; }
         .btn.primary { background: var(--oxblood); border-color: var(--oxblood); color: #f7f0e8; }
         .btn.active { background: var(--felt); border-color: var(--felt); color: #f7f0e8; }
-        .btn.small { padding: 4px 8px; font-size: 11px; }
+        .btn.small { padding: 3px 7px; font-size: 11px; }
 
         .check-row {
           display: flex;
@@ -2203,14 +2365,14 @@ export default function ChessLedger() {
         }
         .scoresheet-head {
           display: grid;
-          grid-template-columns: 40px 9ch 9ch 1fr;
+          grid-template-columns: 42px 76px 76px 1fr;
           background: var(--walnut);
           color: var(--paper);
           font-size: 11px;
           letter-spacing: 0.06em;
           text-transform: uppercase;
         }
-        .scoresheet-head div { padding: 7px 8px; }
+        .scoresheet-head div { padding: 7px 8px; display: flex; align-items: center; }
         .scoresheet-body {
           max-height: min(44vh, 460px);
           overflow-y: auto;
@@ -2218,7 +2380,7 @@ export default function ChessLedger() {
         }
         .scoresheet-row {
           display: grid;
-          grid-template-columns: 40px 9ch 9ch 1fr;
+          grid-template-columns: 42px 76px 76px 1fr;
           border-top: 1px solid var(--paper-dim);
           font-size: 13px;
         }
@@ -2493,548 +2655,687 @@ export default function ChessLedger() {
           background: #fbf8f2;
         }
       `}</style>
-
       <div className="ledger-layout">
-        {/* Board */}
-        <div className={`board-col ${is3D ? "mode-3d" : ""}`}>
-          <div className="ad-annot-banner" onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
-            onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
-          >
-            {currentAdAnnot || currentAnnot || (
-              <span style={{ opacity: 0.45, fontStyle: "normal" }}>No annotation for this move</span>
-            )}
-          </div>
-
-          {/* Online Match Coordination Status Banner */}
-          {isOnline && (
-            <div className={`online-coordination-banner ${bothSeated ? "active" : "waiting"}`}>
-              <div>
-                {!bothSeated ? (
-                  <>
-                    <span>⏳ Waiting for an opponent to join... </span>
-                    {onlineRole === "Player 1" && <span>(You are White)</span>}
-                    {onlineRole === "Player 2" && <span>(You are Black)</span>}
-                    {onlineRole === "Spectator" && <span>(Seat is open — click "Join Game")</span>}
-                  </>
-                ) : (
-                  <>
-                    <span>⚔️ Match in progress: {nameOf("Player 1")} (W) vs {nameOf("Player 2")} (B)</span>
-                  </>
-                )}
-              </div>
-              {!bothSeated && (
-                <button className="btn small" onClick={copyInviteLink}>
-                  {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Invite Link"}
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Sticky Real-Time Check / Checkmate / Draw Alert */}
-          {gameStatus && (
-            <div className={`board-status-alert ${gameStatus.type}`}>
-              {gameStatus.text}
-            </div>
-          )}
-          {isOnline && (onlineWinner === "Timeout" || onlineWinner === "Abandoned") && (
-            <div className="board-status-alert checkmate">
-              {onlineWinner === "Timeout"
-                ? `⏱ ${whiteMs === 0 ? "White" : "Black"} ran out of time`
-                : "🚪 Game abandoned"}
-            </div>
-          )}
-
-          {isOnline && renderClock(topClockColor)}
-          <div className="captured-rail">
-            {capturedBlack.map((p, i) => (
-              <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
-            ))}
-          </div>
-
-          <div className="board-wrap">
-            {is3D ? (
-              <Board3D
-                board={board}
-                FILES={FILES}
-                RANKS={RANKS}
-                selected={selected}
-                flash={flash}
-                gameStatus={gameStatus}
-                pickSquare={pickSquare}
-                onDrop={onDrop}
-                fileIdx={fileIdx}
-              />
-            ) : (
-              <div className="board-grid">
-                {displayRanks.map((r) =>
-                  displayFiles.map((f, fi) => {
-                    const sq = f + r;
-                    const piece = board[sq];
-                    const light = (fileIdx(sq) + r) % 2 === 0;
-
-                    const isFrom = flash && flash.fromSquares?.includes(sq);
-                    const isTo = flash && flash.toSquares?.includes(sq);
-                    const isPath = flash && flash.pathSquares?.includes(sq);
-                    const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
-                    const isCheckedKing =
-                      piece &&
-                      piece.type === "k" &&
-                      (gameStatus?.type === "check" || gameStatus?.type === "checkmate") &&
-                      piece.color === gameStatus.checkedColor;
-                    const isMatedKing =
-                      piece &&
-                      piece.type === "k" &&
-                      gameStatus?.type === "checkmate" &&
-                      piece.color === gameStatus.checkedColor;
-
-                    return (
-                      <div
-                        key={sq + (isFrom || isTo || isPath ? flash.id : "")}
-                        className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
-                        onClick={() => pickSquare(sq)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={() => onDrop(sq)}
-                      >
-                        {fi === 0 && <span className="coord-rank">{r}</span>}
-                        {r === displayRanks[displayRanks.length - 1] && <span className="coord-file">{f}</span>}
-                        {piece && (
-                          <div
-                            className={`piece-disc ${piece.color === "w" ? "white-disc" : "black-disc"} ${isTo ? "piece-settle" : ""} ${isMatedKing ? "king-tilted" : ""}`}
-                          >
-                            <span
-                              draggable={
-                                (mode === "freeplay" ||
-                                  (mode === "online" && piece.color === myColor && !onlineWinner)) &&
-                                atEnd &&
-                                piece.color === turn &&
-                                !pendingMove
-                              }
-                              onDragStart={() => setDragSq(sq)}
-                              className={piece.color === "w" ? "white-piece" : "black-piece"}
-                            >
-                              {GLYPH[piece.color][piece.type]}
-                            </span>
-                          </div>
-                        )}
-                        {ghost && (
-                          <div className="ghost-piece">
-                            <span className={ghost.color === "w" ? "white-piece" : "black-piece"}>
-                              {GLYPH[ghost.color][ghost.type]}
-                            </span>
-                          </div>
-                        )}
-                        {/* {flash?.captureGhost?.sq === sq && (
-                          <div className="capture-ghost">
-                            <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-                              {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
-                            </span>
-                          </div>
-                        )} */}
-                        {flash?.captureGhost?.sq === sq && (
-                          <>
-                            {/* Existing flying ghost animation */}
-                            <div className="capture-ghost">
-                              <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-                                {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
-                              </span>
-                            </div>
-
-                            {/*  persistent top-right inset badge */}
-                            <div
-                              className={`capture-inset-badge ${flash.captureGhost.color === "b" ? "for-black" : ""}`}
-                              title={`Captured ${flash.captureGhost.color === "w" ? "White" : "Black"} ${flash.captureGhost.type.toUpperCase()}`}
-                            >
-                              <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-                                {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
-                              </span>
-                            </div>
-                          </>
-                        )}
-
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-          <div className="captured-rail">
-            {capturedWhite.map((p, i) => (
-              <span key={i} className="white-piece" style={{ color: "#4a3b2a" }}>
-                {GLYPH.w[p.type]}
+        {/* ================================================================ */}
+        {/* WINDOW 1: Movable, Resizable & Scalable Board + Captured Pieces  */}
+        {/* ================================================================ */}
+        <div
+          className={`float-window board-col ${is3D ? "mode-3d" : ""}`}
+          onMouseDown={() => setActiveFloat("board")}
+          style={{
+            left: `${boardPos.x}px`,
+            top: `${boardPos.y}px`,
+            width: `${boardSize.w}px`,
+            height: `${boardSize.h}px`,
+            zIndex: activeFloat === "board" ? 20 : 10,
+          }}
+        >
+          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("board", e)}>
+            <span>✥ Board &amp; Captures</span>
+            <div className="float-bar-controls">
+              <button
+                type="button"
+                className="btn small"
+                disabled={is3D}
+                onClick={() => setBoardScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
+                title="Zoom Out Board"
+              >
+                -
+              </button>
+              <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
+                {Math.round(boardScale * 100)}%
               </span>
-            ))}
+              <button
+                type="button"
+                className="btn small"
+                disabled={is3D}
+                onClick={() => setBoardScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
+                title="Zoom In Board"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                onClick={resetFloatingWindows}
+                title="Reset both windows to default size, zoom & position"
+              >
+                Reset
+              </button>
+            </div>
           </div>
-          {isOnline && renderClock(bottomClockColor)}
+
+          <div className="float-window-body">
+            <div className="zoom-stage" style={{
+                transform: is3D ? "none" : `scale(${boardScale})`,
+                width: is3D ? "100%" : "fit-content",
+              }}>
+              <div
+                className="ad-annot-banner"
+                onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
+                onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
+              >
+                {currentAdAnnot || currentAnnot || (
+                  <span style={{ opacity: 0.45, fontStyle: "normal" }}>No annotation for this move</span>
+                )}
+              </div>
+
+              {/* Online Match Coordination Status Banner */}
+              {isOnline && (
+                <div className={`online-coordination-banner ${bothSeated ? "active" : "waiting"}`}>
+                  <div>
+                    {!bothSeated ? (
+                      <>
+                        <span>⏳ Waiting for an opponent to join... </span>
+                        {onlineRole === "Player 1" && <span>(You are White)</span>}
+                        {onlineRole === "Player 2" && <span>(You are Black)</span>}
+                        {onlineRole === "Spectator" && <span>(Seat is open — click "Join Game")</span>}
+                      </>
+                    ) : (
+                      <span>⚔️ Match in progress: {nameOf("Player 1")} (W) vs {nameOf("Player 2")} (B)</span>
+                    )}
+                  </div>
+                  {!bothSeated && (
+                    <button className="btn small" onClick={copyInviteLink}>
+                      {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Invite Link"}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Sticky Real-Time Check / Checkmate / Draw Alert */}
+              {gameStatus && (
+                <div className={`board-status-alert ${gameStatus.type}`}>
+                  {gameStatus.text}
+                </div>
+              )}
+              {isOnline && (onlineWinner === "Timeout" || onlineWinner === "Abandoned") && (
+                <div className="board-status-alert checkmate">
+                  {onlineWinner === "Timeout"
+                    ? `⏱ ${whiteMs === 0 ? "White" : "Black"} ran out of time`
+                    : "🚪 Game abandoned"}
+                </div>
+              )}
+
+              {isOnline && renderClock(topClockColor)}
+
+              <div className="captured-rail">
+                {capturedBlack.map((p, i) => (
+                  <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
+                ))}
+              </div>
+
+              <div className="board-wrap">
+                {is3D ? (
+                  <Board3D
+                    board={board}
+                    FILES={FILES}
+                    RANKS={RANKS}
+                    selected={selected}
+                    flash={flash}
+                    gameStatus={gameStatus}
+                    pickSquare={pickSquare}
+                    onDrop={onDrop}
+                    fileIdx={fileIdx}
+                  />
+                ) : (
+                  <div className="board-grid">
+                    {displayRanks.map((r) =>
+                      displayFiles.map((f, fi) => {
+                        const sq = f + r;
+                        const piece = board[sq];
+                        const light = (fileIdx(sq) + r) % 2 === 0;
+
+                        const isFrom = flash && flash.fromSquares?.includes(sq);
+                        const isTo = flash && flash.toSquares?.includes(sq);
+                        const isPath = flash && flash.pathSquares?.includes(sq);
+                        const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
+                        const isCheckedKing =
+                          piece &&
+                          piece.type === "k" &&
+                          (gameStatus?.type === "check" || gameStatus?.type === "checkmate") &&
+                          piece.color === gameStatus.checkedColor;
+                        const isMatedKing =
+                          piece &&
+                          piece.type === "k" &&
+                          gameStatus?.type === "checkmate" &&
+                          piece.color === gameStatus.checkedColor;
+
+                        return (
+                          <div
+                            key={sq + (isFrom || isTo || isPath ? flash.id : "")}
+                            className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
+                            onClick={() => pickSquare(sq)}
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={() => onDrop(sq)}
+                          >
+                            {fi === 0 && <span className="coord-rank">{r}</span>}
+                            {r === displayRanks[displayRanks.length - 1] && <span className="coord-file">{f}</span>}
+                            {piece && (
+                              <div
+                                className={`piece-disc ${piece.color === "w" ? "white-disc" : "black-disc"} ${isTo ? "piece-settle" : ""} ${isMatedKing ? "king-tilted" : ""}`}
+                              >
+                                <span
+                                  draggable={
+                                    (mode === "freeplay" ||
+                                      (mode === "online" && piece.color === myColor && !onlineWinner)) &&
+                                    atEnd &&
+                                    piece.color === turn &&
+                                    !pendingMove
+                                  }
+                                  onDragStart={() => setDragSq(sq)}
+                                  className={piece.color === "w" ? "white-piece" : "black-piece"}
+                                >
+                                  {GLYPH[piece.color][piece.type]}
+                                </span>
+                              </div>
+                            )}
+                            {ghost && (
+                              <div className="ghost-piece">
+                                <span className={ghost.color === "w" ? "white-piece" : "black-piece"}>
+                                  {GLYPH[ghost.color][ghost.type]}
+                                </span>
+                              </div>
+                            )}
+                            {flash?.captureGhost?.sq === sq && (
+                              <>
+                                <div className="capture-ghost">
+                                  <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                    {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`capture-inset-badge ${flash.captureGhost.color === "b" ? "for-black" : ""}`}
+                                  title={`Captured ${flash.captureGhost.color === "w" ? "White" : "Black"} ${flash.captureGhost.type.toUpperCase()}`}
+                                >
+                                  <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                    {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                                  </span>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="captured-rail">
+                {capturedWhite.map((p, i) => (
+                  <span key={i} className="white-piece" style={{ color: "#4a3b2a" }}>
+                    {GLYPH.w[p.type]}
+                  </span>
+                ))}
+              </div>
+
+              {isOnline && renderClock(bottomClockColor)}
+            </div>
+          </div>
+
+          <div
+            className="float-resize-handle"
+            onMouseDown={(e) => startWindowResize("board", e)}
+            title="Drag to resize board window"
+          />
         </div>
 
-        {/* Side panel */}
-        <div className="side-panel">
-          <div className="pill-row">
-            <span className="turn-pill">
-              <span className="dot" style={{ background: turn === "w" ? "#f7f3ea" : "#201c18" }} />
-              {gameStatus?.isOver ? "Game Over" : `${nextMover} to move`}
-              {!atEnd && <span style={{ color: "var(--oxblood)" }}> · ply {plyIndex}/{plies.length}</span>}
-            </span>
-
-            {gameStatus && (
-              <span className={`status-pill ${gameStatus.type}`}>
-                {gameStatus.text}
-              </span>
-            )}
-
-            <span className={`mode-pill ${mode === "library" ? "library" : mode === "online" ? "online" : ""}`}>
-              {mode === "online" ? (
-                <>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      width: 8,
-                      height: 8,
-                      borderRadius: 999,
-                      background: isSocketConnected ? "#22c55e" : "#ef4444",
-                    }}
-                  />
-                  Online: {onlineUsername ? `${onlineUsername} (${onlineRole || "joining..."})` : (onlineRole || "connecting...")}
-                </>
-              ) : mode === "library" ? (
-                `Library: ${gameMeta.gName.slice(0, 28)}${gameMeta.gName.length > 28 ? "…" : ""} (Id ${gameMeta.id})`
-              ) : (
-                "Free play"
-              )}
-            </span>
-          </div>
-
-          <div className="section-label">Online & Players</div>
-          <div className="btn-row">
-            <button className={`btn ${isOnline ? "active" : ""}`} onClick={isOnline ? leaveOnline : startOnline}>
-              {isOnline ? "🌐 Online (ON) — Leave" : "🌐 Play Online"}
-            </button>
-            {isOnline && (
-              <button className="btn" onClick={() => setPlayersModalOpen(true)}>
-                👥 Who's Online ({onlinePlayersList.length})
-              </button>
-            )}
-            {isOnline && onlineRole === "Spectator" && (
-              <button className="btn primary" onClick={() => socketRef.current?.emit("joinGame")}>
-                🎮 Join Game
-              </button>
-            )}
-            {isOnline && (onlineRole === "Player 1" || onlineRole === "Player 2") && (
-              <button className="btn" onClick={() => socketRef.current?.emit("quitGame")}>
-                Quit Playing
-              </button>
-            )}
-            {isOnline && onlineWinner && (
-              <button className="btn primary" onClick={() => socketRef.current?.emit("reset")}>
-                Rematch (swap sides)
-              </button>
-            )}
-            {onlineToken ? (
-              <>
-                <button className="btn" onClick={openGames}>📚 My Games</button>
-                <button className="btn" onClick={logoutOnline}>Logout</button>
-              </>
-            ) : (
-              <button className="btn" onClick={() => setAuthOpen(true)}>🔑 Login / Register</button>
-            )}
-          </div>
-
-          <div className="section-label">Library & Position</div>
-          <div className="btn-row">
-            <button className="btn primary" onClick={() => setLibraryOpen(true)}>Load…</button>
-            <button className="btn" onClick={newGame}>New Game</button>
-            <button className="btn" onClick={() => setBoardFlipped((f) => !f)}>
-              {boardFlipped ? "🔃 Flip Board (Black)" : "🔃 Flip Board (White)"}
-            </button>
-            <button className={`btn ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
-              {is3D ? "🟫 2D Board" : "🧊 3D Board"}
-            </button>
-            <button className="btn" onClick={openSetup}>Set Up Position…</button>
-            <button className={`btn ${vsComputer ? "active" : ""}`} onClick={() => setVsComputer((v) => !v)}>
-              {vsComputer ? "👤 vs.🤖 (ON)" : "👤 vs.🤖"}
-            </button>
-            {vsComputer && (
-              <button className="btn" onClick={() => setAiColor((c) => (c === "b" ? "w" : "b"))}>
-                AI: {aiColor === "w" ? "White (First)" : "Black (Second)"}
-              </button>
-            )}
-            <button
-              className="btn"
-              onClick={() => {
-                const current = localStorage.getItem("user_groq_key") || "";
-                const key = window.prompt("Enter your personal Groq API Key for AI Grandmaster Commentary (Saved locally on your browser only):", current);
-                if (key !== null) {
-                  if (key.trim()) {
-                    localStorage.setItem("user_groq_key", key.trim());
-                    alert("API Key saved! You now have AI commentary enabled.");
-                  } else {
-                    localStorage.removeItem("user_groq_key");
-                    alert("API Key removed.");
-                  }
-                }
-              }}
-            >
-              🤖 Set AI Key
-            </button>
-          </div>
-
-          <div className="btn-row" style={{ alignItems: "center" }}>
-            <button className="btn primary" onClick={downloadPGN} disabled={plies.length === 0}>
-              💾 Download PGN
-            </button>
-            <button className="btn" onClick={downloadCurrentGameJSON} disabled={plies.length === 0}>
-              💾 Download JSON
-            </button>
-            <button className="btn" onClick={() => setExportOpen(true)}>
-              Export / View Text
-            </button>
-          </div>
-
-          {/* In-Game Chat Accordion */}
-          {isOnline && (
-            <div className="chat-container">
-              <div
-                className="chat-header"
-                onClick={() => {
-                  setChatOpen((o) => !o);
-                  setUnreadChat(0);
-                }}
+        {/* ================================================================ */}
+        {/* WINDOW 2: Movable, Resizable & Scalable Meta, Controls & Moves   */}
+        {/* ================================================================ */}
+        <div
+          className={`float-window side-panel ${is3D ? "mode-3d" : ""}`}
+          onMouseDown={() => setActiveFloat("panel")}
+          style={{
+            left: `${panelPos.x}px`,
+            top: `${panelPos.y}px`,
+            width: `${panelSize.w}px`,
+            height: `${panelSize.h}px`,
+            zIndex: activeFloat === "panel" ? 20 : 10,
+          }}
+        >
+          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("panel", e)}>
+            <span>✥ Meta, Navigation &amp; Scoresheet</span>
+            <div className="float-bar-controls">
+              <label
+                style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", marginRight: 6 }}
+                title="Checked: focuses & auto-scrolls to current ply & annotations. Unchecked: keeps focus locked to the board."
               >
-                <span>💬 Game Chat {unreadChat > 0 && `(${unreadChat} new)`}</span>
-                <span>{chatOpen ? "▲" : "▼"}</span>
-              </div>
-              {chatOpen && (
-                <div className="chat-body">
-                  <div className="chat-messages" ref={chatScrollRef}>
-                    {chatMessages.length === 0 && (
-                      <div style={{ fontSize: 11, color: "var(--ink-soft)", fontStyle: "italic" }}>
-                        No messages yet. Send a quick phrase or chat below.
-                      </div>
-                    )}
-                    {chatMessages.map((m, idx) => (
-                      <div key={m.id || idx} className="chat-msg">
-                        <span className="chat-msg-author">{m.sender}:</span> {m.text}
-                        <span className="chat-msg-time">{m.time}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="chat-presets">
-                    {QUICK_CHAT_PRESETS.map((p, i) => (
-                      <button key={i} className="chat-chip" onClick={() => sendChatMessage(p)}>
-                        {p}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="chat-input-row">
-                    <input
-                      className="chat-input"
-                      placeholder="Type a message..."
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") sendChatMessage(chatInput);
-                      }}
-                    />
-                    <button className="btn small primary" onClick={() => sendChatMessage(chatInput)}>
-                      Send
-                    </button>
-                  </div>
-                </div>
-              )}
+                <input
+                  type="checkbox"
+                  checked={boardFocus}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setBoardFocus(checked);
+                    if (!checked && document.activeElement) {
+                      document.activeElement.blur();
+                    }
+                  }}
+                />
+                Focus Inputs
+              </label>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => setPanelScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
+                title="Zoom Out Controls & Scoresheet Window"
+              >
+                -
+              </button>
+              <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
+                {Math.round(panelScale * 100)}%
+              </span>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => setPanelScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
+                title="Zoom In Controls & Scoresheet Window"
+              >
+                +
+              </button>
             </div>
-          )}
-
-          <div className="check-row" style={{ marginTop: 12 }}>
-            <label><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Loop</label>
-            <label><input type="checkbox" checked={blink} onChange={(e) => setBlink(e.target.checked)} /> Blink</label>
-            <label><input type="checkbox" checked={showCountdown} onChange={(e) => setShowCountdown(e.target.checked)} /> Show countdown</label>
-            <label title="With Loop on: advances library games continuously">
-              <input type="checkbox" checked={autoNext} onChange={(e) => handleAutoNextToggle(e.target.checked)} disabled={mode !== "library"} />
-              Auto-Next/Prev
-            </label>
-            <span>pause: {pauseForActive}ms</span>
           </div>
 
-          <div className="section-label">Game meta</div>
-          <div className="meta-row">
-            <label className="meta-field">Id
-              <input
-                type="number"
-                value={gameMeta.id}
-                onChange={(e) => setGameMeta({ ...gameMeta, id: Number(e.target.value) })}
-                style={{ width: 60 }}
-                disabled={mode === "library"}
-              />
-            </label>
-            <label className="meta-field">GName
-              <input
-                value={gameMeta.gName}
-                onChange={(e) => setGameMeta({ ...gameMeta, gName: e.target.value })}
-                style={{ width: 200 }}
-                disabled={mode === "library"}
-              />
-            </label>
-            <label
-              className="meta-field"
-              onDoubleClick={handlePauseForDoubleClick}
-              style={{ cursor: "pointer", userSelect: "none" }}
-              title="Double-click to double this value"
-            >
-              PauseFor (1234–60000 ms)
-              <input
-                type="number"
-                min={1234}
-                max={60000}
-                step={500}
-                value={gameMeta.pauseFor}
-                onDoubleClick={handlePauseForDoubleClick}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setGameMeta((prev) => ({ ...prev, pauseFor: val }));
-                  if (activeGame) {
-                    setActiveGame((prev) => (prev ? { ...prev, chsGm: { ...prev.chsGm, PauseFor: val } } : null));
-                  }
-                }}
-                style={{ width: 110, cursor: "pointer" }}
-              />
-            </label>
-          </div>
+          <div className="float-window-body">
+            <div className="zoom-stage" style={{ transform: `scale(${panelScale})` }}>
+              <div className="pill-row">
+                <span className="turn-pill">
+                  <span className="dot" style={{ background: turn === "w" ? "#f7f3ea" : "#201c18" }} />
+                  {gameStatus?.isOver ? "Game Over" : `${nextMover} to move`}
+                  {!atEnd && <span style={{ color: "var(--oxblood)" }}> · ply {plyIndex}/{plies.length}</span>}
+                </span>
 
-          <div className="section-label">Playback</div>
-          <div className="btn-row">
-            <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
-            <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
-            <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
-            <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
-            {showCountdown && running && <span className="countdown">⏱ {countdownSeconds}s</span>}
-          </div>
+                {gameStatus && (
+                  <span className={`status-pill ${gameStatus.type}`}>
+                    {gameStatus.text}
+                  </span>
+                )}
 
-          <div className="btn-row">
-            <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
-            <button className="btn" onClick={forward} disabled={atEnd}>Forward ▸</button>
-            <button className="btn" onClick={undoLast} disabled={mode !== "freeplay" || plies.length === 0}>
-              ↩ Take Back Move
-            </button>
-            <input
-              type="number"
-              min={1}
-              value={fastN}
-              onChange={(e) => setFastN(e.target.value)}
-              style={{ width: 46, fontFamily: "inherit", fontSize: 12, border: "1px solid var(--walnut)", borderRadius: 3, padding: "6px 4px" }}
-            />
-            <button className="btn" onClick={fastForward} disabled={atEnd}>⏩ Fastmove</button>
-            <label
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                fontSize: 12,
-                cursor: "pointer",
-                marginLeft: 6,
-                color: "var(--ink-soft)",
-              }}
-            >
-              <input type="checkbox" checked={autoScrollAnnot} onChange={(e) => setAutoScrollAnnot(e.target.checked)} />
-              Auto-Scroll
-            </label>
-          </div>
-
-          <div className="btn-row" style={{ alignItems: "center" }}>
-            {isThinking && (
-              <div className="floating-thinking-badge">
-                <span>⏳</span> Computer is thinking…
-              </div>
-            )}
-          </div>
-
-          <div className="scoresheet">
-            <div className="scoresheet-head" style={{ gridTemplateColumns: scoresheetGridCols }}>
-              <div>#</div><div>White</div><div>Black</div>  <div>
-                Annot{" "}
-                <button
-                  type="button"
-                  className="btn small"
-                  style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "4px" }}
-                  onClick={() => setSheetScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
-                  title="Decrease text size"
-                >
-                  -
-                </button>
-                <button
-                  type="button"
-                  className="btn small"
-                  style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "3px" }}
-                  onClick={() => setSheetScale((s) => Math.min(1.8, Number((s + 0.1).toFixed(1))))}
-                  title="Increase text size"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <div className="scoresheet-body">
-              {rows.length === 0 && (
-                <div className="scoresheet-row" style={{ fontSize: `${13 * sheetScale}px` }}>
-                  <div className="mv-no">—</div><div /><div /><div style={{ color: "var(--ink-soft)" }}>no moves yet</div>
-                </div>
-              )}
-              {rows.map((r) => (
-                <div key={r.moveNo} style={{ display: "contents" }}>
-                  <div className="scoresheet-row" data-moveno={r.moveNo} style={{
-                    gridTemplateColumns: scoresheetGridCols,
-                    fontSize: `${13 * sheetScale}px`,
-                  }}>
-                    <div className="mv-no">{r.moveNo}.</div>
-                    <div
-                      className={`mv-cell ${plyIndex === r.whIndex ? "active" : ""} ${r.wh.includes("x") ? "captured-move" : ""}`}
-                      onClick={() => jumpTo(r.whIndex)}
-                    >
-                      {r.wh}
-                    </div>
-                    <div
-                      className={`mv-cell ${plyIndex === r.blIndex ? "active" : ""} ${r.bl.includes("x") ? "captured-move" : ""}`}
-                      onClick={() => r.blPlayed && jumpTo(r.blIndex)}
-                    >
-                      {r.bl}
-                    </div>
-                    <div style={{ padding: "4px 8px" }}>
-                      <textarea
-                        className="annot-input"
-                        data-annot-moveno={r.moveNo}
-                        placeholder="note…"
-                        value={annotations[r.moveNo]?.annot || ""}
-                        onChange={(e) => setAnnot(r.moveNo, e.target.value)}
-                        onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
-                        onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
-                        rows={3}
+                <span className={`mode-pill ${mode === "library" ? "library" : mode === "online" ? "online" : ""}`}>
+                  {mode === "online" ? (
+                    <>
+                      <span
                         style={{
-                          resize: "none",
-                          height: `${54 * sheetScale}px`,
-                          fontSize: `${12 * sheetScale}px`,
-                          lineHeight: `${18 * sheetScale}px`,
-                          overflowY: "auto",
-                          width: "100%",
-                          display: "block",
+                          display: "inline-block",
+                          width: 8,
+                          height: 8,
+                          borderRadius: 999,
+                          background: isSocketConnected ? "#22c55e" : "#ef4444",
                         }}
                       />
-                    </div>
+                      Online: {onlineUsername ? `${onlineUsername} (${onlineRole || "joining..."})` : (onlineRole || "connecting...")}
+                    </>
+                  ) : mode === "library" ? (
+                    `Library: ${gameMeta.gName.slice(0, 28)}${gameMeta.gName.length > 28 ? "…" : ""} (Id ${gameMeta.id})`
+                  ) : (
+                    "Free play"
+                  )}
+                </span>
+              </div>
+
+              <div className="section-label">Online &amp; Players</div>
+              <div className="btn-row">
+                <button className={`btn ${isOnline ? "active" : ""}`} onClick={isOnline ? leaveOnline : startOnline}>
+                  {isOnline ? "🌐 Online (ON) — Leave" : "🌐 Play Online"}
+                </button>
+                {isOnline && (
+                  <button className="btn" onClick={() => setPlayersModalOpen(true)}>
+                    👥 Who's Online ({onlinePlayersList.length})
+                  </button>
+                )}
+                {isOnline && onlineRole === "Spectator" && (
+                  <button className="btn primary" onClick={() => socketRef.current?.emit("joinGame")}>
+                    🎮 Join Game
+                  </button>
+                )}
+                {isOnline && (onlineRole === "Player 1" || onlineRole === "Player 2") && (
+                  <button className="btn" onClick={() => socketRef.current?.emit("quitGame")}>
+                    Quit Playing
+                  </button>
+                )}
+                {isOnline && onlineWinner && (
+                  <button className="btn primary" onClick={() => socketRef.current?.emit("reset")}>
+                    Rematch (swap sides)
+                  </button>
+                )}
+                {onlineToken ? (
+                  <>
+                    <button className="btn" onClick={openGames}>📚 My Games</button>
+                    <button className="btn" onClick={logoutOnline}>Logout</button>
+                  </>
+                ) : (
+                  <button className="btn" onClick={() => setAuthOpen(true)}>🔑 Login / Register</button>
+                )}
+              </div>
+
+              <div className="section-label">Library &amp; Position</div>
+              <div className="btn-row">
+                <button className="btn primary" onClick={() => setLibraryOpen(true)}>Load…</button>
+                <button className="btn" onClick={newGame}>New Game</button>
+                <button className="btn" onClick={() => setBoardFlipped((f) => !f)}>
+                  {boardFlipped ? "🔃 Flip Board (Black)" : "🔃 Flip Board (White)"}
+                </button>
+                <button className={`btn ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
+                  {is3D ? "🟫 2D Board" : "🧊 3D Board"}
+                </button>
+                <button className="btn" onClick={openSetup}>Set Up Position…</button>
+                <button className={`btn ${vsComputer ? "active" : ""}`} onClick={() => setVsComputer((v) => !v)}>
+                  {vsComputer ? "👤 vs.🤖 (ON)" : "👤 vs.🤖"}
+                </button>
+                {vsComputer && (
+                  <button className="btn" onClick={() => setAiColor((c) => (c === "b" ? "w" : "b"))}>
+                    AI: {aiColor === "w" ? "White (First)" : "Black (Second)"}
+                  </button>
+                )}
+                <button
+                  className="btn"
+                  onClick={() => {
+                    const current = localStorage.getItem("user_groq_key") || "";
+                    const key = window.prompt("Enter your personal Groq API Key for AI Grandmaster Commentary (Saved locally on your browser only):", current);
+                    if (key !== null) {
+                      if (key.trim()) {
+                        localStorage.setItem("user_groq_key", key.trim());
+                        alert("API Key saved! You now have AI commentary enabled.");
+                      } else {
+                        localStorage.removeItem("user_groq_key");
+                        alert("API Key removed.");
+                      }
+                    }
+                  }}
+                >
+                  🤖 Set AI Key
+                </button>
+              </div>
+
+              <div className="btn-row" style={{ alignItems: "center" }}>
+                <button className="btn primary" onClick={downloadPGN} disabled={plies.length === 0}>
+                  💾 Download PGN
+                </button>
+                <button className="btn" onClick={downloadCurrentGameJSON} disabled={plies.length === 0}>
+                  💾 Download JSON
+                </button>
+                <button className="btn" onClick={() => setExportOpen(true)}>
+                  Export / View Text
+                </button>
+              </div>
+
+              {/* In-Game Chat Accordion */}
+              {isOnline && (
+                <div className="chat-container">
+                  <div
+                    className="chat-header"
+                    onClick={() => {
+                      setChatOpen((o) => !o);
+                      setUnreadChat(0);
+                    }}
+                  >
+                    <span>💬 Game Chat {unreadChat > 0 && `(${unreadChat} new)`}</span>
+                    <span>{chatOpen ? "▲" : "▼"}</span>
                   </div>
-                  {r.adAnnot && (
-                    <div className="scoresheet-row" data-moveno={r.moveNo}>
-                      <div className="adannot-row" style={{ fontSize: `${11 * sheetScale}px` }}>
-                        {r.adAnnot}
+                  {chatOpen && (
+                    <div className="chat-body">
+                      <div className="chat-messages" ref={chatScrollRef}>
+                        {chatMessages.length === 0 && (
+                          <div style={{ fontSize: 11, color: "var(--ink-soft)", fontStyle: "italic" }}>
+                            No messages yet. Send a quick phrase or chat below.
+                          </div>
+                        )}
+                        {chatMessages.map((m, idx) => (
+                          <div key={m.id || idx} className="chat-msg">
+                            <span className="chat-msg-author">{m.sender}:</span> {m.text}
+                            <span className="chat-msg-time">{m.time}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="chat-presets">
+                        {QUICK_CHAT_PRESETS.map((p, i) => (
+                          <button key={i} className="chat-chip" onClick={() => sendChatMessage(p)}>
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="chat-input-row">
+                        <input
+                          className="chat-input"
+                          placeholder="Type a message..."
+                          value={chatInput}
+                          onChange={(e) => setChatInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") sendChatMessage(chatInput);
+                          }}
+                        />
+                        <button className="btn small primary" onClick={() => sendChatMessage(chatInput)}>
+                          Send
+                        </button>
                       </div>
                     </div>
                   )}
                 </div>
-              ))}
+              )}
+
+              <div className="check-row" style={{ marginTop: 12 }}>
+                <label><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Loop</label>
+                <label><input type="checkbox" checked={blink} onChange={(e) => setBlink(e.target.checked)} /> Blink</label>
+                <label><input type="checkbox" checked={showCountdown} onChange={(e) => setShowCountdown(e.target.checked)} /> Show countdown</label>
+                <label title="With Loop on: advances library games continuously">
+                  <input type="checkbox" checked={autoNext} onChange={(e) => handleAutoNextToggle(e.target.checked)} disabled={mode !== "library"} />
+                  Auto-Next/Prev
+                </label>
+                <span>pause: {pauseForActive}ms</span>
+              </div>
+
+              <div className="section-label">Game meta</div>
+              <div className="meta-row">
+                <label className="meta-field">Id
+                  <input
+                    type="number"
+                    value={gameMeta.id}
+                    readOnly={!boardFocus}
+                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                    onChange={(e) => setGameMeta({ ...gameMeta, id: Number(e.target.value) })}
+                    style={{ width: 60 }}
+                    disabled={mode === "library"}
+                  />
+                </label>
+                <label className="meta-field">GName
+                  <input
+                    value={gameMeta.gName}
+                    readOnly={!boardFocus}
+                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                    onChange={(e) => setGameMeta({ ...gameMeta, gName: e.target.value })}
+                    style={{ width: 200 }}
+                    disabled={mode === "library"}
+                  />
+                </label>
+                <label
+                  className="meta-field"
+                  onDoubleClick={handlePauseForDoubleClick}
+                  style={{ cursor: "pointer", userSelect: "none" }}
+                  title="Double-click to double this value"
+                >
+                  PauseFor (1234–60000 ms)
+                  <input
+                    type="number"
+                    min={1234}
+                    max={60000}
+                    step={500}
+                    value={gameMeta.pauseFor}
+                    readOnly={!boardFocus}
+                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                    onDoubleClick={handlePauseForDoubleClick}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setGameMeta((prev) => ({ ...prev, pauseFor: val }));
+                      if (activeGame) {
+                        setActiveGame((prev) => (prev ? { ...prev, chsGm: { ...prev.chsGm, PauseFor: val } } : null));
+                      }
+                    }}
+                    style={{ width: 110, cursor: "pointer" }}
+                  />
+                </label>
+              </div>
+
+              <div className="section-label">Playback</div>
+              <div className="btn-row">
+                <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
+                <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
+                <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
+                <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
+                {showCountdown && running && <span className="countdown">⏱ {countdownSeconds}s</span>}
+              </div>
+
+              <div className="btn-row">
+                <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
+                <button className="btn" onClick={forward} disabled={atEnd}>Forward ▸</button>
+                <button className="btn" onClick={undoLast} disabled={mode !== "freeplay" || plies.length === 0}>
+                  ↩ Take Back Move
+                </button>
+                <input
+                  type="number"
+                  min={1}
+                  value={fastN}
+                  readOnly={!boardFocus}
+                  onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                  onChange={(e) => setFastN(e.target.value)}
+                  style={{ width: 46, fontFamily: "inherit", fontSize: 12, border: "1px solid var(--walnut)", borderRadius: 3, padding: "6px 4px" }}
+                />
+                <button className="btn" onClick={fastForward} disabled={atEnd}>⏩ Fastmove</button>
+                <label
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    fontSize: 12,
+                    cursor: "pointer",
+                    marginLeft: 6,
+                    color: "var(--ink-soft)",
+                  }}
+                >
+                  <input type="checkbox" checked={autoScrollAnnot} onChange={(e) => setAutoScrollAnnot(e.target.checked)} />
+                  Auto-Scroll
+                </label>
+              </div>
+
+              <div className="btn-row" style={{ alignItems: "center" }}>
+                {isThinking && (
+                  <div className="floating-thinking-badge">
+                    <span>⏳</span> Computer is thinking…
+                  </div>
+                )}
+              </div>
+
+              {/* Scoresheet with independent Annot/Sheet +/- scaling restored */}
+              <div className="scoresheet">
+                <div className="scoresheet-head" style={{ gridTemplateColumns: scoresheetGridCols }}>
+                  <div>#</div>
+                  <div>White</div>
+                  <div>Black</div>
+                  <div>
+                    Annot{" "}
+                    <button
+                      type="button"
+                      className="btn small"
+                      style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "4px" }}
+                      onClick={() => setSheetScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
+                      title="Decrease annotation & scoresheet text size"
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      className="btn small"
+                      style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "3px" }}
+                      onClick={() => setSheetScale((s) => Math.min(1.8, Number((s + 0.1).toFixed(1))))}
+                      title="Increase annotation & scoresheet text size"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div className="scoresheet-body">
+                  {rows.length === 0 && (
+                    <div className="scoresheet-row" style={{ gridTemplateColumns: scoresheetGridCols, fontSize: `${13 * sheetScale}px` }}>
+                      <div className="mv-no">—</div>
+                      <div />
+                      <div />
+                      <div style={{ color: "var(--ink-soft)" }}>no moves yet</div>
+                    </div>
+                  )}
+                  {rows.map((r) => (
+                    <div key={r.moveNo} style={{ display: "contents" }}>
+                      <div
+                        className="scoresheet-row"
+                        data-moveno={r.moveNo}
+                        style={{
+                          gridTemplateColumns: scoresheetGridCols,
+                          fontSize: `${13 * sheetScale}px`,
+                        }}
+                      >
+                        <div className="mv-no">{r.moveNo}.</div>
+                        <div
+                          className={`mv-cell ${plyIndex === r.whIndex ? "active" : ""} ${r.wh.includes("x") ? "captured-move" : ""}`}
+                          onClick={() => jumpTo(r.whIndex)}
+                        >
+                          {r.wh}
+                        </div>
+                        <div
+                          className={`mv-cell ${plyIndex === r.blIndex ? "active" : ""} ${r.bl.includes("x") ? "captured-move" : ""}`}
+                          onClick={() => r.blPlayed && jumpTo(r.blIndex)}
+                        >
+                          {r.bl}
+                        </div>
+                        <div style={{ padding: "4px 8px" }}>
+                          <textarea
+                            className="annot-input"
+                            data-annot-moveno={r.moveNo}
+                            placeholder={boardFocus ? "note…" : "check 'Focus Inputs' to edit"}
+                            readOnly={!boardFocus}
+                            onFocus={(e) => {
+                              if (!boardFocus) e.target.blur();
+                            }}
+                            value={annotations[r.moveNo]?.annot || ""}
+                            onChange={(e) => setAnnot(r.moveNo, e.target.value)}
+                            onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
+                            onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
+                            rows={3}
+                            style={{
+                              resize: "none",
+                              height: `${54 * sheetScale}px`,
+                              fontSize: `${12 * sheetScale}px`,
+                              lineHeight: `${18 * sheetScale}px`,
+                              overflowY: "auto",
+                              width: "100%",
+                              display: "block",
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {r.adAnnot && (
+                        <div className="scoresheet-row" data-moveno={r.moveNo} style={{ gridTemplateColumns: scoresheetGridCols }}>
+                          <div className="adannot-row" style={{ fontSize: `${11 * sheetScale}px` }}>
+                            {r.adAnnot}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="caption">
+                Use Load to browse recorded games or New Game to play locally. Play Online
+                connects you to other logged-in players in real time.
+              </div>
             </div>
           </div>
 
-          <div className="caption">
-            Use Load to browse recorded games or New Game to play locally. Play Online
-            connects you to other logged-in players in real time.
-          </div>
+          <div
+            className="float-resize-handle"
+            onMouseDown={(e) => startWindowResize("panel", e)}
+            title="Drag to resize controls & scoresheet window"
+          />
         </div>
       </div>
 
@@ -3467,7 +3768,7 @@ function Auth({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errorData, setErrorData] = useState(null); // stores { text, isFull }
+  const [errorData, setErrorData] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -3486,7 +3787,6 @@ function Auth({ onLogin }) {
     } catch (err) {
       const respData = err.response?.data;
       if (respData?.isFull) {
-        // Triggered when 30 user limit is reached!
         setErrorData({
           isFull: true,
           text: respData.error,
@@ -3525,7 +3825,6 @@ function Auth({ onLogin }) {
         </button>
       </form>
 
-      {/* Capacity & Error Display */}
       {errorData && (
         <div
           style={{
@@ -3572,4 +3871,3 @@ function Auth({ onLogin }) {
     </div>
   );
 }
-

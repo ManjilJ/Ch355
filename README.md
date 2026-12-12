@@ -1,16 +1,24 @@
 # ♟️ Chess Ledger & Engine
 
-A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, visual move trajectory fading, real-time checkmate detection, and game recording/exporting capabilities.
+A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, visual move trajectory fading, real-time checkmate detection, and game recording/exporting capabilities.
 
 ---
 
 ## ✨ Features
 
+### 🪟 Independent Floating Workspace Windows
+* **✥ Dual Movable & Resizable Windows:** The **Board & Captures** panel and the **Meta, Navigation & Scoresheet** panel live in two independent floating windows that can be dragged anywhere on screen by their top title bar and resized freely via their bottom-right corner handle.
+* **🔍 Independent Window Scaling (`+` / `-`):** Each floating window has its own `+` / `-` zoom controls (50%–200%) in its title bar—allowing you to scale the 2D board and the controls/scoresheet window independently, plus a one-click **Reset** button to restore default positions, sizes, and zoom levels. *(Board window `+` / `-` zoom applies to 2D view only and is disabled in 3D mode.)*
+* **🔒 Focus Inputs Toggle:** Located in the *Meta, Navigation & Scoresheet* drag bar. When **checked**, playback and move navigation automatically focus and scroll the scoresheet to the active ply and annotation box; when **unchecked** (default), focus and arrow-key navigation stay locked to the board without auto-scrolling or grabbing input focus.
+
+---
+
 ### 🎨 Visuals & Aesthetics
 * **📜 Vintage Parchment Theme:** Warm walnut, felt greens, oxblood accents, and classic typography (*Fraunces* + *JetBrains Mono*).
 * **✨ Trajectory Path Fading:** Moving pieces leave a smooth, color-fading trail along their entire route (origin, intermediate path, and settled square).
-* **🎯 Capture Inset Badge: Displays a compact, high-contrast miniature icon of the captured piece in the top-right corner of the capture square on the 2D board during live play and auto-playback, remaining visible until the next move begins (not supported in 3D view or manual Back/Forward stepping).
+* **🎯 Capture Inset Badge:** Displays a compact, high-contrast miniature icon of the captured piece in the top-right corner of the capture square on the 2D board during live play and auto-playback, remaining visible until the next move begins (not supported in 3D view or manual Back/Forward stepping).
 * **⏳ Floating Status & Thinking Badge:** Responsive live-status banner directly over the board, displaying live game status (*Check*, *Checkmate*, *Draw*, and *Computer is thinking…*).
+
 ### 🎞️ Move Feedback & Board Effects
 * **🟩 Persistent Last-Move Highlight:** The origin and destination squares of the most recent move stay visibly tinted — not a quick flash that vanishes — so it's always clear which move was just played, even while paused waiting for a reply. Only clears when the *next* move overwrites it.
 * **👻 Departure Ghost:** A fading afterimage of a piece briefly lingers on the square it just left, making rapid or auto-played moves easier to track.
@@ -19,7 +27,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **🔴 Glowing Check Indicator:** The King's square pulses in bright glowing red whenever placed in check or checkmate.
 * **🤴 Checkmated King:** The losing King's piece visibly topples over (90°) the moment checkmate is delivered.
 * **🔃 Flip Board:** View the board from either side — flips which color sits at the bottom without affecting game state, move history, or any other feature.
-* **🔍 Scalable Scoresheet (+/-):** Scale the move numbers, moves, and annotation text on the fly with `+` / `-` buttons for optimal readability.
+* **🔍 Scalable Scoresheet (`+` / `-`):** Independently scale the move numbers, moves, and annotation text inside the scoresheet header with dedicated `+` / `-` buttons (70%–180%) for optimal readability alongside the window-level zoom.
 
 ---
 
@@ -43,11 +51,11 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 
 ### 📋 Scoresheet Ledger & Library
 * **📖 Move-by-Move Record:** Automatically records moves in classical notation (e.g. `e2-e4`, `e4xd5`, `O-O`).
-* **✍️ Move Annotations:** Add custom notes to any move, with featured annotations displayed in the sticky top banner.
+* **✍️ Move Annotations:** Enable **Focus Inputs** in the scoresheet window header to type custom notes on any move, with featured annotations displayed in the sticky top banner.
 * **🎞️ Automated Playback Engine:**
   * **▶ Run / ⏸ Pause / ■ Stop / ⟲ Reset**
   * **Infinite Loop mode** & **Blink animation**
-  * **Adjustable Pause Interval** (1234 ms – 25555 ms)
+  * **Adjustable Pause Interval** (1234 ms – 60000 ms; double-click label/input to double the value)
   * **⏸️ Closure Pause:** When auto-run (or a loop) reaches the final recorded move — checkmate, resignation, or wherever the game record ends — playback holds on that position for a few extra seconds before looping back to move 0 or stopping, rather than snapping through it at the normal per-move pace.
   * **Auto-Next/Prev** 🔁 — with Loop enabled, automatically advances through the library by Id when a game finishes, then reverses direction at the last Id and steps back down, bouncing indefinitely.
   * **📜 Per-Row Note Auto-Scroll:** During Run, once a move-pair finishes and play advances into the next pair's White move, that finished pair's own typed note (in the scoresheet's *Annot* column) auto-scrolls to reveal any text that overflowed its box — no manual scrolling needed to catch a long note before it's out of view.
@@ -96,13 +104,13 @@ two-human free-play board until you turn it on. Sequence:
    drops you into free play (skip this if you're already mid-game and just
    want to switch modes).
 2. **👤 vs.🤖 → 👤 vs.🤖 (ON)** — click this button to turn the AI
-   on. A second button, **AI plays: …**, appears next to it once it's on.
-3. **AI plays: White (First) / Black (Second)** — click this to flip which
+   on. A second button, **AI: …**, appears next to it once it's on.
+3. **AI: White (First) / Black (Second)** — click this to flip which
    side the computer takes:
-   * **AI plays: Black (Second)** *(the default)* — you're White and move
+   * **AI: Black (Second)** *(the default)* — you're White and move
      first; after your move the **⏳ Computer is thinking…** message appears
      briefly and the AI replies on its own.
-   * **AI plays: White (First)** — the computer immediately plays White's
+   * **AI: White (First)** — the computer immediately plays White's
      opening move for you (same brief "thinking" delay), then it's your turn
      as Black.
 4. **Make your moves** the normal way — click a piece then its destination
@@ -160,13 +168,13 @@ without playing through an entire game to reach them.
 
 ## 🧊 3D Board Mode
 
-Toggle **🟫 2D Board / 🧊 3D Board ** to switch the board into an interactive
+Toggle **🟫 2D Board / 🧊 3D Board** to switch the board into an interactive
 3D scene, rendered with [Three.js](https://threejs.org/) via
 [@react-three/fiber](https://github.com/pmndrs/react-three-fiber).
 
 * **🖱️ Orbit Camera:** Click-and-drag to rotate around the board, scroll to
   zoom, right-click & up/down drag to move board up & down. Movement is still click-to-move (piece, then destination square) —
-  drag-and-drop isn't supported in 3D mode.
+  drag-and-drop isn't supported in 3D mode, and the 2D board window `+` / `-` zoom controls are disabled while 3D view is active.
 * **🪵 Real 3D Pieces:** A full Staunton-style set in light and dark wood,
   correctly scaled and oriented per piece type.
 * **✨ Effects, reimagined in 3D:** The departure ghost, capture ghost, and
