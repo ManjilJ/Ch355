@@ -1,15 +1,16 @@
 # ♟️ Chess Ledger & Engine
 
-A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, visual move trajectory fading, real-time checkmate detection, and game recording/exporting capabilities.
+A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, mobile touch responsiveness, visual move trajectory fading, real-time checkmate detection, and game recording/exporting capabilities.
 
 ---
 
 ## ✨ Features
 
 ### 🪟 Independent Floating Workspace Windows
-* **✥ Dual Movable & Resizable Windows:** The **Board & Captures** panel and the **Meta, Navigation & Scoresheet** panel live in two independent floating windows that can be dragged anywhere on screen by their top title bar and resized freely via their bottom-right corner handle.
+* **✥ Dual Movable & Resizable Windows:** The **Board & Captures** panel and the **Meta, Navigation & Scoresheet** panel live in two independent floating windows that can be dragged anywhere on screen by their top title bar (via mouse or touch on mobile) and resized freely via their bottom-right corner handle.
 * **🔍 Independent Window Scaling (`+` / `-`):** Each floating window has its own `+` / `-` zoom controls (50%–200%) in its title bar—allowing you to scale the 2D board and the controls/scoresheet window independently, plus a one-click **Reset** button to restore default positions, sizes, and zoom levels. *(Board window `+` / `-` zoom applies to 2D view only and is disabled in 3D mode.)*
-* **🔒 Focus Inputs Toggle:** Located in the *Meta, Navigation & Scoresheet* drag bar. When **checked**, playback and move navigation automatically focus and scroll the scoresheet to the active ply and annotation box; when **unchecked** (default), focus and arrow-key navigation stay locked to the board without auto-scrolling or grabbing input focus.
+* **📱 Responsive Mobile Layout:** Automatically stacks the **Board & Captures** window (at 70% default zoom across the top ~2/3 of the screen) above the **Meta, Navigation & Scoresheet** window on phones, with responsive modals and touch-friendly drag/resize handles.
+* **🔒 Focus Inputs Toggle:** Located in the *Meta, Navigation & Scoresheet* drag bar. When **checked**, playback and move navigation automatically scroll the scoresheet to the active ply and allow editing move annotations; when **unchecked** (default), focus and arrow-key navigation stay locked to the board without auto-scrolling or triggering mobile keyboards on ply changes.
 
 ---
 
@@ -56,6 +57,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
   * **▶ Run / ⏸ Pause / ■ Stop / ⟲ Reset**
   * **Infinite Loop mode** & **Blink animation**
   * **Adjustable Pause Interval** (1234 ms – 60000 ms; double-click label/input to double the value)
+  * **⏱️ Inline Countdown Timer:** When *Show countdown* is active during playback, the remaining seconds (`⏱ Xs`) appear right alongside the top captured-pieces rail above the board for easy visibility on both desktop and mobile.
   * **⏸️ Closure Pause:** When auto-run (or a loop) reaches the final recorded move — checkmate, resignation, or wherever the game record ends — playback holds on that position for a few extra seconds before looping back to move 0 or stopping, rather than snapping through it at the normal per-move pace.
   * **Auto-Next/Prev** 🔁 — with Loop enabled, automatically advances through the library by Id when a game finishes, then reverses direction at the last Id and steps back down, bouncing indefinitely.
   * **📜 Per-Row Note Auto-Scroll:** During Run, once a move-pair finishes and play advances into the next pair's White move, that finished pair's own typed note (in the scoresheet's *Annot* column) auto-scrolls to reveal any text that overflowed its box — no manual scrolling needed to catch a long note before it's out of view.

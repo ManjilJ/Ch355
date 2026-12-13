@@ -386,16 +386,30 @@ export default function ChessLedger() {
   // 1) boardScale: scales the Board floating window
   // 2) panelScale: scales the Meta, Navigation & Scoresheet floating window
   // 3) sheetScale: scales the Scoresheet & Annot column text/rows independently inside Window 2
-  const [boardScale, setBoardScale] = useState(1);
+
+  // Floatable & resizable window coordinates, sizes, active z-index & focus toggle
+  const isMobileInit = typeof window !== "undefined" && window.innerWidth < 768;
+  const initW = typeof window !== "undefined" ? Math.max(300, window.innerWidth - 16) : 486;
+  const initBoardH = typeof window !== "undefined" ? Math.round(window.innerHeight * 0.64) : 720;
+  const initPanelH = typeof window !== "undefined" ? Math.max(220, window.innerHeight - initBoardH - 24) : 760;
+
+  const [boardScale, setBoardScale] = useState(() => (isMobileInit ? 0.7 : 1));
   const [panelScale, setPanelScale] = useState(1);
   const [sheetScale, setSheetScale] = useState(1);
 
-  // Floatable & resizable window coordinates, sizes, active z-index & focus toggle
   const [boardFocus, setBoardFocus] = useState(false);
-  const [boardPos, setBoardPos] = useState({ x: 20, y: 20 });
-  const [panelPos, setPanelPos] = useState({ x: 520, y: 20 });
-  const [boardSize, setBoardSize] = useState({ w: 486, h: 720 });
-  const [panelSize, setPanelSize] = useState({ w: 540, h: 760 });
+  const [boardPos, setBoardPos] = useState(() =>
+    isMobileInit ? { x: 8, y: 8 } : { x: 20, y: 20 }
+  );
+  const [panelPos, setPanelPos] = useState(() =>
+    isMobileInit ? { x: 8, y: initBoardH + 14 } : { x: 520, y: 20 }
+  );
+  const [boardSize, setBoardSize] = useState(() =>
+    isMobileInit ? { w: initW, h: initBoardH } : { w: 486, h: 720 }
+  );
+  const [panelSize, setPanelSize] = useState(() =>
+    isMobileInit ? { w: initW, h: initPanelH } : { w: 540, h: 760 }
+  );
   const [activeFloat, setActiveFloat] = useState("board");
   const windowActionRef = useRef({
     action: null, // 'drag' | 'resize'
@@ -529,16 +543,13 @@ export default function ChessLedger() {
   const currentAdAnnot = currentMoveNo ? annotations[currentMoveNo]?.adAnnot : null;
   const currentAnnot = currentMoveNo ? annotations[currentMoveNo]?.annot : null;
 
-  // Focus & scroll to current ply row ONLY when Focus Inputs (boardFocus) is checked
+  // Scroll to current ply row ONLY when Focus Inputs (boardFocus) is checked
+  // Do NOT call .focus() on the textarea so mobile keyboards stay hidden until tapped
   useEffect(() => {
     if (!currentMoveNo || !boardFocus) return;
     const activeRowEl = document.querySelector(`.scoresheet-row[data-moveno="${currentMoveNo}"]`);
     if (activeRowEl) {
       activeRowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    const currTa = document.querySelector(`textarea[data-annot-moveno="${currentMoveNo}"]`);
-    if (currTa && document.activeElement !== currTa) {
-      currTa.focus({ preventScroll: true });
     }
   }, [plyIndex, currentMoveNo, boardFocus]);
 
@@ -621,14 +632,22 @@ export default function ChessLedger() {
   }
 
   function resetFloatingWindows() {
-    setBoardPos({ x: 20, y: 20 });
-    setPanelPos({ x: 520, y: 20 });
-    setBoardSize({ w: 486, h: 720 });
-    setPanelSize({ w: 540, h: 760 });
-    setBoardScale(1);
+    const mobile = window.innerWidth < 768;
+    const w = Math.max(300, window.innerWidth - 16);
+    const bH = Math.round(window.innerHeight * 0.64);
+    const pH = Math.max(220, window.innerHeight - bH - 24);
+
+    setBoardPos(mobile ? { x: 8, y: 8 } : { x: 20, y: 20 });
+    setPanelPos(mobile ? { x: 8, y: bH + 14 } : { x: 520, y: 20 });
+    setBoardSize(mobile ? { w, h: bH } : { w: 486, h: 720 });
+    setPanelSize(mobile ? { w, h: pH } : { w: 540, h: 760 });
+    setBoardScale(mobile ? 0.7 : 1);
     setPanelScale(1);
     setSheetScale(1);
   }
+
+
+
   useEffect(() => { pauseForRef.current = gameMeta.pauseFor; }, [gameMeta.pauseFor]);
 
   const animMapRef = useRef(new Map());
@@ -1622,6 +1641,96 @@ export default function ChessLedger() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [plies.length, boardFocus]);
 
+  useEffect(() => {
+    const getPoint = (e) => (e.touches && e.touches[0] ? e.touches[0] : e);
+
+    const onPointerMove = (e) => {
+      const info = windowActionRef.current;
+      if (!info.action || !info.target) return;
+      if (e.cancelable) e.preventDefault();
+      const pt = getPoint(e);
+      const dx = pt.clientX - info.startX;
+      const dy = pt.clientY - info.startY;
+
+      if (info.action === "drag") {
+        const maxX = Math.max(0, window.innerWidth - 80);
+        const maxY = Math.max(0, window.innerHeight - 44);
+        const nextX = Math.min(maxX, Math.max(0, info.origX + dx));
+        const nextY = Math.min(maxY, Math.max(0, info.origY + dy));
+        if (info.target === "board") {
+          setBoardPos({ x: nextX, y: nextY });
+        } else if (info.target === "panel") {
+          setPanelPos({ x: nextX, y: nextY });
+        }
+      } else if (info.action === "resize") {
+        if (info.target === "board") {
+          setBoardSize({
+            w: Math.min(window.innerWidth - 16, Math.max(280, info.origW + dx)),
+            h: Math.min(window.innerHeight - 16, Math.max(240, info.origH + dy)),
+          });
+        } else if (info.target === "panel") {
+          setPanelSize({
+            w: Math.min(window.innerWidth - 16, Math.max(280, info.origW + dx)),
+            h: Math.min(window.innerHeight - 16, Math.max(240, info.origH + dy)),
+          });
+        }
+      }
+    };
+
+    const onPointerUp = () => {
+      windowActionRef.current.action = null;
+      windowActionRef.current.target = null;
+    };
+
+    window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+    window.addEventListener("touchmove", onPointerMove, { passive: false });
+    window.addEventListener("touchend", onPointerUp);
+    return () => {
+      window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("mouseup", onPointerUp);
+      window.removeEventListener("touchmove", onPointerMove);
+      window.removeEventListener("touchend", onPointerUp);
+    };
+  }, []);
+
+  function startWindowDrag(target, e) {
+    setActiveFloat(target);
+    if (["INPUT", "TEXTAREA", "BUTTON", "SELECT", "LABEL"].includes(e.target.tagName)) return;
+    if (e.cancelable) e.preventDefault();
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    const orig = target === "board" ? boardPos : panelPos;
+    windowActionRef.current = {
+      action: "drag",
+      target,
+      startX: pt.clientX,
+      startY: pt.clientY,
+      origX: orig.x,
+      origY: orig.y,
+      origW: 0,
+      origH: 0,
+    };
+  }
+
+  function startWindowResize(target, e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    setActiveFloat(target);
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    const orig = target === "board" ? boardSize : panelSize;
+    windowActionRef.current = {
+      action: "resize",
+      target,
+      startX: pt.clientX,
+      startY: pt.clientY,
+      origX: 0,
+      origY: 0,
+      origW: orig.w,
+      origH: orig.h,
+    };
+  }
+
+
   function jumpTo(n) {
     setRunning(false);
     setPlyIndex(Math.max(0, Math.min(plies.length, n)));
@@ -1891,6 +2000,7 @@ export default function ChessLedger() {
           cursor: grab;
           user-select: none;
           flex-shrink: 0;
+          touch-action: none;
         }
         .entity-drag-bar:active {
           cursor: grabbing;
@@ -1924,6 +2034,7 @@ export default function ChessLedger() {
           background: linear-gradient(135deg, transparent 50%, var(--walnut) 50%);
           opacity: 0.7;
           z-index: 30;
+          touch-action: none;
         }
         .float-resize-handle:hover {
           opacity: 1;
@@ -2654,6 +2765,29 @@ export default function ChessLedger() {
           border-radius: 3px;
           background: #fbf8f2;
         }
+                  @media (max-width: 767px) {
+          .modal,
+          .setup-modal {
+            min-width: 0 !important;
+            width: 94vw !important;
+            max-width: 94vw !important;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 14px;
+            box-sizing: border-box;
+          }
+          .library-row {
+            flex-wrap: wrap;
+          }
+          .setup-board-grid {
+            grid-template-columns: repeat(8, 34px);
+            grid-template-rows: repeat(8, 34px);
+          }
+          .setup-square {
+            font-size: 22px;
+          }
+        }
+
       `}</style>
       <div className="ledger-layout">
         {/* ================================================================ */}
@@ -2670,7 +2804,7 @@ export default function ChessLedger() {
             zIndex: activeFloat === "board" ? 20 : 10,
           }}
         >
-          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("board", e)}>
+          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("board", e)} onTouchStart={(e) => startWindowDrag("board", e)}>
             <span>✥ Board &amp; Captures</span>
             <div className="float-bar-controls">
               <button
@@ -2759,11 +2893,19 @@ export default function ChessLedger() {
 
               {isOnline && renderClock(topClockColor)}
 
-              <div className="captured-rail">
-                {capturedBlack.map((p, i) => (
-                  <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
-                ))}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, maxWidth: 454 }}>
+                <div className="captured-rail" style={{ flex: 1, flexWrap: "wrap" }}>
+                  {capturedBlack.map((p, i) => (
+                    <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
+                  ))}
+                </div>
+                {showCountdown && running && (
+                  <span className="countdown" style={{ flexShrink: 0, textAlign: "right" }}>
+                    ⏱ {countdownSeconds}s
+                  </span>
+                )}
               </div>
+
 
               <div className="board-wrap">
                 {is3D ? (
@@ -2876,7 +3018,7 @@ export default function ChessLedger() {
 
           <div
             className="float-resize-handle"
-            onMouseDown={(e) => startWindowResize("board", e)}
+            onMouseDown={(e) => startWindowResize("board", e)} onTouchStart={(e) => startWindowResize("board", e)}
             title="Drag to resize board window"
           />
         </div>
@@ -2895,7 +3037,7 @@ export default function ChessLedger() {
             zIndex: activeFloat === "panel" ? 20 : 10,
           }}
         >
-          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("panel", e)}>
+          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("panel", e)} onTouchStart={(e) => startWindowDrag("panel", e)}>
             <span>✥ Meta, Navigation &amp; Scoresheet</span>
             <div className="float-bar-controls">
               <label
@@ -3182,8 +3324,7 @@ export default function ChessLedger() {
                 <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
                 <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
                 <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
-                {showCountdown && running && <span className="countdown">⏱ {countdownSeconds}s</span>}
-              </div>
+               </div>
 
               <div className="btn-row">
                 <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
@@ -3326,7 +3467,7 @@ export default function ChessLedger() {
 
               <div className="caption">
                 Use Load to browse recorded games or New Game to play locally. Play Online
-                connects you to other logged-in players in real time.
+                connects you to other logged-in players in real time. Link to complete source code & docs: <a href="https://github.com/manjilj/ch355"> https://github.com/manjilj/ch355</a>
               </div>
             </div>
           </div>
@@ -3334,6 +3475,7 @@ export default function ChessLedger() {
           <div
             className="float-resize-handle"
             onMouseDown={(e) => startWindowResize("panel", e)}
+            onTouchStart={(e) => startWindowResize("panel", e)}
             title="Drag to resize controls & scoresheet window"
           />
         </div>
@@ -3844,7 +3986,7 @@ function Auth({ onLogin }) {
               <p style={{ margin: "4px 0 0" }}>
                 We have reached our 30-player limit. You can clone the project and run your own server from{" "}
                 <a
-                  href="https://github.com/YOUR_GITHUB_USERNAME/Ch355"
+                  href="https://github.com/manjilj/Ch355"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: "var(--walnut)", textDecoration: "underline", fontWeight: 700 }}
