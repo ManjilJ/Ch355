@@ -412,14 +412,15 @@ export default function ChessLedger() {
   );
   const [activeFloat, setActiveFloat] = useState("board");
   const windowActionRef = useRef({
-    action: null, // 'drag' | 'resize'
-    target: null, // 'board' | 'panel'
+    action: null,
+    target: null,
+    isMiddleThird: false,
     startX: 0,
     startY: 0,
-    origX: 0,
-    origY: 0,
-    origW: 0,
-    origH: 0,
+    origBoardPos: { x: 20, y: 20 },
+    origPanelPos: { x: 520, y: 20 },
+    origBoardSize: { w: 486, h: 720 },
+    origPanelSize: { w: 540, h: 760 },
   });
 
   // library / playback
@@ -479,7 +480,6 @@ export default function ChessLedger() {
   const chatScrollRef = useRef(null);
 
   const socketRef = useRef(null);
-  const modeRef = useRef(mode);
   const isOnline = mode === "online";
   const myColor = onlineRole === "Player 1" ? "w" : onlineRole === "Player 2" ? "b" : null;
 
@@ -496,7 +496,6 @@ export default function ChessLedger() {
   const loopRef = useRef(loop);
   const blinkRef = useRef(blink);
   const runningRef = useRef(false);
-  const annotationsRef = useRef(annotations);
   const loopCountRef = useRef(0);
   const flashTimeoutRef = useRef(null);
   const fastForwardTimerRef = useRef(null);
@@ -510,14 +509,13 @@ export default function ChessLedger() {
   const libraryDirectionRef = useRef(1);
   const pauseForRef = useRef(gameMeta.pauseFor);
   const loadedDefaultPauseForRef = useRef(DEFAULT_PAUSE_MS);
+  const [docked, setDocked] = useState(true);
 
-  useEffect(() => { modeRef.current = mode; }, [mode]);
   useEffect(() => { pliesRef.current = plies; }, [plies]);
   useEffect(() => { plyIndexRef.current = plyIndex; }, [plyIndex]);
   useEffect(() => { loopRef.current = loop; }, [loop]);
   useEffect(() => { blinkRef.current = blink; }, [blink]);
   useEffect(() => { runningRef.current = running; }, [running]);
-  useEffect(() => { annotationsRef.current = annotations; }, [annotations]);
   useEffect(() => { autoNextRef.current = autoNext; }, [autoNext]);
   useEffect(() => { libraryRef.current = library; }, [library]);
   useEffect(() => { activeGameRef.current = activeGame; }, [activeGame]);
@@ -555,79 +553,178 @@ export default function ChessLedger() {
 
   // Global mouse listeners for dragging & resizing the two independent windows
   useEffect(() => {
-    const onMouseMove = (e) => {
+    const getPoint = (e) => (e.touches && e.touches[0] ? e.touches[0] : e);
+
+    const onPointerMove = (e) => {
       const info = windowActionRef.current;
-      if (!info.action || !info.target) return;
-      const dx = e.clientX - info.startX;
-      const dy = e.clientY - info.startY;
+      if (!info || !info.action || !info.target) return;
+      if (e.cancelable) e.preventDefault();
+
+      const pt = getPoint(e);
+      const dx = pt.clientX - info.startX;
+      const dy = pt.clientY - info.startY;
+      const mobile = window.innerWidth < 768;
+
+      const origBPos = info.origBoardPos || boardPos;
+      const origPPos = info.origPanelPos || panelPos;
+      const origBSize = info.origBoardSize || boardSize;
+      const origPSize = info.origPanelSize || panelSize;
 
       if (info.action === "drag") {
-        const nextX = Math.max(0, info.origX + dx);
-        const nextY = Math.max(0, info.origY + dy);
-        if (info.target === "board") {
-          setBoardPos({ x: nextX, y: nextY });
-        } else if (info.target === "panel") {
-          setPanelPos({ x: nextX, y: nextY });
+        if (info.isMiddleThird) {
+          setBoardPos({
+            x: Math.max(0, origBPos.x + dx),
+            y: Math.max(0, origBPos.y + dy),
+          });
+          setPanelPos({
+            x: Math.max(0, origPPos.x + dx),
+            y: Math.max(0, origPPos.y + dy),
+          });
+        } else {
+          const maxX = Math.max(0, window.innerWidth - 80);
+          const maxY = Math.max(0, window.innerHeight - 44);
+          if (info.target === "board") {
+            setBoardPos({
+              x: Math.min(maxX, Math.max(0, origBPos.x + dx)),
+              y: Math.min(maxY, Math.max(0, origBPos.y + dy)),
+            });
+          } else {
+            setPanelPos({
+              x: Math.min(maxX, Math.max(0, origPPos.x + dx)),
+              y: Math.min(maxY, Math.max(0, origPPos.y + dy)),
+            });
+          }
         }
       } else if (info.action === "resize") {
-        if (info.target === "board") {
-          setBoardSize({
-            w: Math.max(320, info.origW + dx),
-            h: Math.max(360, info.origH + dy),
-          });
-        } else if (info.target === "panel") {
-          setPanelSize({
-            w: Math.max(360, info.origW + dx),
-            h: Math.max(360, info.origH + dy),
-          });
+        if (docked) {
+          if (!mobile) {
+            const baseH = info.target === "board" ? origBSize.h : origPSize.h;
+            const sharedH = Math.min(window.innerHeight - 16, Math.max(240, baseH + dy));
+            if (info.target === "board") {
+              const nextBoardW = Math.min(window.innerWidth - 300, Math.max(280, origBSize.w + dx));
+              const widthDelta = nextBoardW - origBSize.w;
+              setBoardSize({ w: nextBoardW, h: sharedH });
+              setPanelPos((p) => ({ ...p, x: origPPos.x + widthDelta }));
+              setPanelSize({
+                w: Math.max(280, origPSize.w - widthDelta),
+                h: sharedH,
+              });
+            } else {
+              const nextPanelW = Math.min(window.innerWidth - 16, Math.max(280, origPSize.w + dx));
+              setPanelSize({ w: nextPanelW, h: sharedH });
+              setBoardSize({ w: origBSize.w, h: sharedH });
+            }
+          } else {
+            const baseW = info.target === "board" ? origBSize.w : origPSize.w;
+            const sharedW = Math.min(window.innerWidth - 16, Math.max(280, baseW + dx));
+            if (info.target === "board") {
+              const nextBoardH = Math.min(window.innerHeight - 180, Math.max(200, origBSize.h + dy));
+              const heightDelta = nextBoardH - origBSize.h;
+              setBoardSize({ w: sharedW, h: nextBoardH });
+              setPanelPos((p) => ({ ...p, y: origPPos.y + heightDelta }));
+              setPanelSize({
+                w: sharedW,
+                h: Math.max(180, origPSize.h - heightDelta),
+              });
+            } else {
+              const nextPanelH = Math.min(window.innerHeight - 16, Math.max(180, origPSize.h + dy));
+              setPanelSize({ w: sharedW, h: nextPanelH });
+              setBoardSize({ w: sharedW, h: origBSize.h });
+            }
+          }
+        } else {
+          if (info.target === "board") {
+            setBoardSize({
+              w: Math.min(window.innerWidth - 16, Math.max(280, origBSize.w + dx)),
+              h: Math.min(window.innerHeight - 16, Math.max(240, origBSize.h + dy)),
+            });
+          } else {
+            setPanelSize({
+              w: Math.min(window.innerWidth - 16, Math.max(280, origPSize.w + dx)),
+              h: Math.min(window.innerHeight - 16, Math.max(240, origPSize.h + dy)),
+            });
+          }
         }
       }
     };
 
-    const onMouseUp = () => {
+    const onPointerUp = () => {
       windowActionRef.current.action = null;
       windowActionRef.current.target = null;
     };
 
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+    window.addEventListener("touchmove", onPointerMove, { passive: false });
+    window.addEventListener("touchend", onPointerUp);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("mouseup", onPointerUp);
+      window.removeEventListener("touchmove", onPointerMove);
+      window.removeEventListener("touchend", onPointerUp);
     };
-  }, []);
+  }, [docked, boardPos, panelPos, boardSize, panelSize]);
 
   function startWindowDrag(target, e) {
     setActiveFloat(target);
     if (["INPUT", "TEXTAREA", "BUTTON", "SELECT", "LABEL"].includes(e.target.tagName)) return;
-    e.preventDefault();
-    const orig = target === "board" ? boardPos : panelPos;
+    if (e.cancelable) e.preventDefault();
+
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = pt.clientX - rect.left;
+    const isMiddleThird = relX >= rect.width / 3 && relX <= (rect.width * 2) / 3;
+
+    let snapBoardPos = { ...boardPos };
+    let snapPanelPos = { ...panelPos };
+
+    if (isMiddleThird) {
+      setDocked(true);
+      const mobile = window.innerWidth < 768;
+      if (target === "board") {
+        snapPanelPos = mobile
+          ? { x: boardPos.x, y: boardPos.y + boardSize.h + 8 }
+          : { x: boardPos.x + boardSize.w + 10, y: boardPos.y };
+        setPanelPos(snapPanelPos);
+      } else {
+        snapBoardPos = mobile
+          ? { x: panelPos.x, y: Math.max(0, panelPos.y - boardSize.h - 8) }
+          : { x: Math.max(0, panelPos.x - boardSize.w - 10), y: panelPos.y };
+        setBoardPos(snapBoardPos);
+      }
+    } else {
+      setDocked(false);
+    }
+
     windowActionRef.current = {
       action: "drag",
       target,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: orig.x,
-      origY: orig.y,
-      origW: 0,
-      origH: 0,
+      isMiddleThird,
+      startX: pt.clientX,
+      startY: pt.clientY,
+      origBoardPos: snapBoardPos,
+      origPanelPos: snapPanelPos,
+      origBoardSize: { ...boardSize },
+      origPanelSize: { ...panelSize },
     };
   }
 
   function startWindowResize(target, e) {
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     e.stopPropagation();
     setActiveFloat(target);
-    const orig = target === "board" ? boardSize : panelSize;
+    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+
     windowActionRef.current = {
       action: "resize",
       target,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: 0,
-      origY: 0,
-      origW: orig.w,
-      origH: orig.h,
+      isMiddleThird: false,
+      startX: pt.clientX,
+      startY: pt.clientY,
+      origBoardPos: { ...boardPos },
+      origPanelPos: { ...panelPos },
+      origBoardSize: { ...boardSize },
+      origPanelSize: { ...panelSize },
     };
   }
 
@@ -645,9 +742,6 @@ export default function ChessLedger() {
     setPanelScale(1);
     setSheetScale(1);
   }
-
-
-
   useEffect(() => { pauseForRef.current = gameMeta.pauseFor; }, [gameMeta.pauseFor]);
 
   const animMapRef = useRef(new Map());
@@ -1641,94 +1735,6 @@ export default function ChessLedger() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [plies.length, boardFocus]);
 
-  useEffect(() => {
-    const getPoint = (e) => (e.touches && e.touches[0] ? e.touches[0] : e);
-
-    const onPointerMove = (e) => {
-      const info = windowActionRef.current;
-      if (!info.action || !info.target) return;
-      if (e.cancelable) e.preventDefault();
-      const pt = getPoint(e);
-      const dx = pt.clientX - info.startX;
-      const dy = pt.clientY - info.startY;
-
-      if (info.action === "drag") {
-        const maxX = Math.max(0, window.innerWidth - 80);
-        const maxY = Math.max(0, window.innerHeight - 44);
-        const nextX = Math.min(maxX, Math.max(0, info.origX + dx));
-        const nextY = Math.min(maxY, Math.max(0, info.origY + dy));
-        if (info.target === "board") {
-          setBoardPos({ x: nextX, y: nextY });
-        } else if (info.target === "panel") {
-          setPanelPos({ x: nextX, y: nextY });
-        }
-      } else if (info.action === "resize") {
-        if (info.target === "board") {
-          setBoardSize({
-            w: Math.min(window.innerWidth - 16, Math.max(280, info.origW + dx)),
-            h: Math.min(window.innerHeight - 16, Math.max(240, info.origH + dy)),
-          });
-        } else if (info.target === "panel") {
-          setPanelSize({
-            w: Math.min(window.innerWidth - 16, Math.max(280, info.origW + dx)),
-            h: Math.min(window.innerHeight - 16, Math.max(240, info.origH + dy)),
-          });
-        }
-      }
-    };
-
-    const onPointerUp = () => {
-      windowActionRef.current.action = null;
-      windowActionRef.current.target = null;
-    };
-
-    window.addEventListener("mousemove", onPointerMove);
-    window.addEventListener("mouseup", onPointerUp);
-    window.addEventListener("touchmove", onPointerMove, { passive: false });
-    window.addEventListener("touchend", onPointerUp);
-    return () => {
-      window.removeEventListener("mousemove", onPointerMove);
-      window.removeEventListener("mouseup", onPointerUp);
-      window.removeEventListener("touchmove", onPointerMove);
-      window.removeEventListener("touchend", onPointerUp);
-    };
-  }, []);
-
-  function startWindowDrag(target, e) {
-    setActiveFloat(target);
-    if (["INPUT", "TEXTAREA", "BUTTON", "SELECT", "LABEL"].includes(e.target.tagName)) return;
-    if (e.cancelable) e.preventDefault();
-    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-    const orig = target === "board" ? boardPos : panelPos;
-    windowActionRef.current = {
-      action: "drag",
-      target,
-      startX: pt.clientX,
-      startY: pt.clientY,
-      origX: orig.x,
-      origY: orig.y,
-      origW: 0,
-      origH: 0,
-    };
-  }
-
-  function startWindowResize(target, e) {
-    if (e.cancelable) e.preventDefault();
-    e.stopPropagation();
-    setActiveFloat(target);
-    const pt = e.touches && e.touches[0] ? e.touches[0] : e;
-    const orig = target === "board" ? boardSize : panelSize;
-    windowActionRef.current = {
-      action: "resize",
-      target,
-      startX: pt.clientX,
-      startY: pt.clientY,
-      origX: 0,
-      origY: 0,
-      origW: orig.w,
-      origH: orig.h,
-    };
-  }
 
 
   function jumpTo(n) {
@@ -1991,7 +1997,15 @@ export default function ChessLedger() {
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          background: var(--paper-dim);
+          background: linear-gradient(
+            90deg,
+            var(--paper-dim) 0%,
+            var(--paper-dim) 33.33%,
+            rgba(176, 141, 87, 0.28) 33.33%,
+            rgba(176, 141, 87, 0.28) 66.66%,
+            var(--paper-dim) 66.66%,
+            var(--paper-dim) 100%
+          );
           border-bottom: 1px solid var(--walnut);
           padding: 6px 10px;
           font-size: 11px;
@@ -2476,7 +2490,6 @@ export default function ChessLedger() {
         }
         .scoresheet-head {
           display: grid;
-          grid-template-columns: 42px 76px 76px 1fr;
           background: var(--walnut);
           color: var(--paper);
           font-size: 11px;
@@ -2491,7 +2504,6 @@ export default function ChessLedger() {
         }
         .scoresheet-row {
           display: grid;
-          grid-template-columns: 42px 76px 76px 1fr;
           border-top: 1px solid var(--paper-dim);
           font-size: 13px;
         }
@@ -2765,7 +2777,7 @@ export default function ChessLedger() {
           border-radius: 3px;
           background: #fbf8f2;
         }
-                  @media (max-width: 767px) {
+        @media (max-width: 767px) {
           .modal,
           .setup-modal {
             min-width: 0 !important;
@@ -2776,6 +2788,25 @@ export default function ChessLedger() {
             padding: 14px;
             box-sizing: border-box;
           }
+          .board-col.mode-3d {
+            max-width: 100% !important;
+            width: 100% !important;
+          }
+          .board-col.mode-3d .board-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 8px;
+            box-sizing: border-box;
+            overflow: hidden;
+          }
+          .board-col.mode-3d .board-wrap > div,
+          .board-col.mode-3d canvas {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 240px !important;
+            max-height: 44vh !important;
+          }
+        
           .library-row {
             flex-wrap: wrap;
           }
@@ -2841,9 +2872,9 @@ export default function ChessLedger() {
 
           <div className="float-window-body">
             <div className="zoom-stage" style={{
-                transform: is3D ? "none" : `scale(${boardScale})`,
-                width: is3D ? "100%" : "fit-content",
-              }}>
+              transform: is3D ? "none" : `scale(${boardScale})`,
+              width: is3D ? "100%" : "fit-content",
+            }}>
               <div
                 className="ad-annot-banner"
                 onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
@@ -3324,7 +3355,7 @@ export default function ChessLedger() {
                 <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
                 <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
                 <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
-               </div>
+              </div>
 
               <div className="btn-row">
                 <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
