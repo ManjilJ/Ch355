@@ -1,7 +1,8 @@
 # ♟️ Chess Ledger & Engine
 
-A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, mobile touch responsiveness, visual move trajectory fading, real-time checkmate detection, and game recording/exporting capabilities.
+A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, mobile touch responsiveness, visual move trajectory fading, real-time checkmate detection, persistent dark/light theme switching, and game recording/exporting capabilities.
 
+* **🌓 Dynamic Dark / Light Mode Toggle:** Seamlessly switches the entire workspace—including floating windows, the 2D chessboard squares—between the classic warm parchment palette and a deep charcoal dark mode. Built with Material UI's `ThemeProvider` and React Context, with user preferences automatically persisted in `localStorage`.
 ---
 
 ## ✨ Features
@@ -241,6 +242,7 @@ All are MIT-licensed, open-source libraries:
 * [React](https://react.dev/) & [react-dom](https://react.dev/)
 * [chess.js](https://github.com/jhlywa/chess.js) — chess rules engine
 * [three.js](https://threejs.org/), [@react-three/fiber](https://github.com/pmndrs/react-three-fiber), [@react-three/drei](https://github.com/pmndrs/drei), [@react-spring/three](https://github.com/pmndrs/react-spring) — 3D board mode
+* [@mui/material](https://mui.com/), [@mui/icons-material](https://mui.com/material-ui/material-icons/), & [@emotion/react](https://emotion.sh/) — Theme management, system icons, and UI styling engine
 
 ### 3D Assets
 The 3D chess piece models are from **[3D Chess Pieces Pack by Polyy.AI](https://polyyai.itch.io/3d-chess-pieces-pack)**,

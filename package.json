@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "'": "file:mui/icons-material/Brightness7'",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "@react-three/drei": "^9.106.0",
     "@react-three/fiber": "^8.16.0",
     "@testing-library/jest-dom": "^5.17.0",
@@ -13,6 +18,7 @@
     "chess.js": "^1.4.0",
     "cors": "^2.8.6",
     "jsonwebtoken": "^9.0.3",
+    "prism-react-renderer": "^2.4.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-scripts": "5.0.1",
@@ -28,12 +34,7 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
+
   "browserslist": {
     "production": [
       ">0.2%",

@@ -5,7 +5,10 @@ import seedGames from "./chessGames.json";
 import { Chess } from "chess.js";
 import { generateAICommentary } from "./chessCommentator.js";
 import Board3D from "./Board3D.jsx";
-
+import { useTheme } from "./ThemeContext";
+import { createTheme } from "@mui/material";
+import { ThemeProvider } from '@mui/material';
+import ThemeToggleButton from "./ThemeToggleButton";
 /* ------------------------------------------------------------------------ */
 /* Board model                                                             */
 /* ---------------------------------------------------------------------- */
@@ -1946,32 +1949,54 @@ export default function ChessLedger() {
 
   const topClockColor = boardFlipped ? "w" : "b";
   const bottomClockColor = boardFlipped ? "b" : "w";
+  const { xmode } = useTheme(); 
+
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: xmode,
+        },
+      }),
+    [xmode]
+  );
 
   return (
-    <div className="ledger-root">
-      <style>{`
+    <ThemeProvider theme={theme}>
+      <div className={`ledger-root ${xmode}`}>
+        <ThemeToggleButton />
+        <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-        .ledger-root {
-          --paper: #efe7d8;
-          --paper-dim: #e4d8c1;
-          --ink: #2a2724;
-          --ink-soft: #6b6459;
-          --walnut: #6b5842;
-          --walnut-dark: #4a3b2a;
-          --light-sq: #ae9e79;
-          --dark-sq: #7c6448;
-          --oxblood: #7a2e2e;
-          --felt: #3f5d4e;
-          --gold: #b08d57;
+      .ledger-root {
+          --paper: ${xmode === 'dark' ? '#181614' : '#efe7d8'};
+          --paper-dim: ${xmode === 'dark' ? '#25221e' : '#e4d8c1'};
+          --ink: ${xmode === 'dark' ? '#f0e6d2' : '#2a2724'};
+          --ink-soft: ${xmode === 'dark' ? '#a89f91' : '#6b6459'};
+          --walnut: ${xmode === 'dark' ? '#9c8469' : '#6b5842'};
+          --walnut-dark: ${xmode === 'dark' ? '#383127' : '#4a3b2a'};
+          --light-sq: ${xmode === 'dark' ? '#8a7b5d' : '#ae9e79'};
+          --dark-sq: ${xmode === 'dark' ? '#4e3f2d' : '#7c6448'};
+          --oxblood: ${xmode === 'dark' ? '#b84d4d' : '#7a2e2e'};
+          --felt: ${xmode === 'dark' ? '#557d69' : '#3f5d4e'};
+          --gold: ${xmode === 'dark' ? '#d4af37' : '#b08d57'};
+
           background: var(--paper);
           color: var(--ink);
           font-family: 'JetBrains Mono', ui-monospace, monospace;
           min-height: 100vh;
           padding: 0;
           overflow: auto;
+          transition: background 0.3s ease, color 0.3s ease;
         }
-
+        .ledger-root.dark {
+          background-color: #1a0202;
+          color: #ffffff;
+        }
+        .ledger-root.light {
+          background-color: #f2ecca;
+          color: #111111;
+        }
         .ledger-layout {
           position: relative;
           min-height: 100vh;
@@ -2820,989 +2845,991 @@ export default function ChessLedger() {
         }
 
       `}</style>
-      <div className="ledger-layout">
-        {/* ================================================================ */}
-        {/* WINDOW 1: Movable, Resizable & Scalable Board + Captured Pieces  */}
-        {/* ================================================================ */}
-        <div
-          className={`float-window board-col ${is3D ? "mode-3d" : ""}`}
-          onMouseDown={() => setActiveFloat("board")}
-          style={{
-            left: `${boardPos.x}px`,
-            top: `${boardPos.y}px`,
-            width: `${boardSize.w}px`,
-            height: `${boardSize.h}px`,
-            zIndex: activeFloat === "board" ? 20 : 10,
-          }}
-        >
-          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("board", e)} onTouchStart={(e) => startWindowDrag("board", e)}>
-            <span>✥ Board &amp; Captures</span>
-            <div className="float-bar-controls">
-              <button
-                type="button"
-                className="btn small"
-                disabled={is3D}
-                onClick={() => setBoardScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
-                title="Zoom Out Board"
-              >
-                -
-              </button>
-              <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
-                {Math.round(boardScale * 100)}%
-              </span>
-              <button
-                type="button"
-                className="btn small"
-                disabled={is3D}
-                onClick={() => setBoardScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
-                title="Zoom In Board"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                className="btn small"
-                onClick={resetFloatingWindows}
-                title="Reset both windows to default size, zoom & position"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
 
-          <div className="float-window-body">
-            <div className="zoom-stage" style={{
-              transform: is3D ? "none" : `scale(${boardScale})`,
-              width: is3D ? "100%" : "fit-content",
-            }}>
-              <div
-                className="ad-annot-banner"
-                onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
-                onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
-              >
-                {currentAdAnnot || currentAnnot || (
-                  <span style={{ opacity: 0.45, fontStyle: "normal" }}>No annotation for this move</span>
-                )}
+        <div className="ledger-layout">
+          {/* ================================================================ */}
+          {/* WINDOW 1: Movable, Resizable & Scalable Board + Captured Pieces  */}
+          {/* ================================================================ */}
+          <div
+            className={`float-window board-col ${is3D ? "mode-3d" : ""}`}
+            onMouseDown={() => setActiveFloat("board")}
+            style={{
+              left: `${boardPos.x}px`,
+              top: `${boardPos.y}px`,
+              width: `${boardSize.w}px`,
+              height: `${boardSize.h}px`,
+              zIndex: activeFloat === "board" ? 20 : 10,
+            }}
+          >
+            <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("board", e)} onTouchStart={(e) => startWindowDrag("board", e)}>
+              <span>✥ Board &amp; Captures</span>
+              <div className="float-bar-controls">
+                <button
+                  type="button"
+                  className="btn small"
+                  disabled={is3D}
+                  onClick={() => setBoardScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
+                  title="Zoom Out Board"
+                >
+                  -
+                </button>
+                <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
+                  {Math.round(boardScale * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="btn small"
+                  disabled={is3D}
+                  onClick={() => setBoardScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
+                  title="Zoom In Board"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={resetFloatingWindows}
+                  title="Reset both windows to default size, zoom & position"
+                >
+                  Reset
+                </button>
               </div>
+            </div>
 
-              {/* Online Match Coordination Status Banner */}
-              {isOnline && (
-                <div className={`online-coordination-banner ${bothSeated ? "active" : "waiting"}`}>
-                  <div>
-                    {!bothSeated ? (
-                      <>
-                        <span>⏳ Waiting for an opponent to join... </span>
-                        {onlineRole === "Player 1" && <span>(You are White)</span>}
-                        {onlineRole === "Player 2" && <span>(You are Black)</span>}
-                        {onlineRole === "Spectator" && <span>(Seat is open — click "Join Game")</span>}
-                      </>
-                    ) : (
-                      <span>⚔️ Match in progress: {nameOf("Player 1")} (W) vs {nameOf("Player 2")} (B)</span>
-                    )}
-                  </div>
-                  {!bothSeated && (
-                    <button className="btn small" onClick={copyInviteLink}>
-                      {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Invite Link"}
-                    </button>
+            <div className="float-window-body">
+              <div className="zoom-stage" style={{
+                transform: is3D ? "none" : `scale(${boardScale})`,
+                width: is3D ? "100%" : "fit-content",
+              }}>
+                <div
+                  className="ad-annot-banner"
+                  onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
+                  onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
+                >
+                  {currentAdAnnot || currentAnnot || (
+                    <span style={{ opacity: 0.45, fontStyle: "normal" }}>No annotation for this move</span>
                   )}
                 </div>
-              )}
 
-              {/* Sticky Real-Time Check / Checkmate / Draw Alert */}
-              {gameStatus && (
-                <div className={`board-status-alert ${gameStatus.type}`}>
-                  {gameStatus.text}
+                {/* Online Match Coordination Status Banner */}
+                {isOnline && (
+                  <div className={`online-coordination-banner ${bothSeated ? "active" : "waiting"}`}>
+                    <div>
+                      {!bothSeated ? (
+                        <>
+                          <span>⏳ Waiting for an opponent to join... </span>
+                          {onlineRole === "Player 1" && <span>(You are White)</span>}
+                          {onlineRole === "Player 2" && <span>(You are Black)</span>}
+                          {onlineRole === "Spectator" && <span>(Seat is open — click "Join Game")</span>}
+                        </>
+                      ) : (
+                        <span>⚔️ Match in progress: {nameOf("Player 1")} (W) vs {nameOf("Player 2")} (B)</span>
+                      )}
+                    </div>
+                    {!bothSeated && (
+                      <button className="btn small" onClick={copyInviteLink}>
+                        {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Invite Link"}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Sticky Real-Time Check / Checkmate / Draw Alert */}
+                {gameStatus && (
+                  <div className={`board-status-alert ${gameStatus.type}`}>
+                    {gameStatus.text}
+                  </div>
+                )}
+                {isOnline && (onlineWinner === "Timeout" || onlineWinner === "Abandoned") && (
+                  <div className="board-status-alert checkmate">
+                    {onlineWinner === "Timeout"
+                      ? `⏱ ${whiteMs === 0 ? "White" : "Black"} ran out of time`
+                      : "🚪 Game abandoned"}
+                  </div>
+                )}
+
+                {isOnline && renderClock(topClockColor)}
+
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, maxWidth: 454 }}>
+                  <div className="captured-rail" style={{ flex: 1, flexWrap: "wrap" }}>
+                    {capturedBlack.map((p, i) => (
+                      <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
+                    ))}
+                  </div>
+                  {showCountdown && running && (
+                    <span className="countdown" style={{ flexShrink: 0, textAlign: "right" }}>
+                      ⏱ {countdownSeconds}s
+                    </span>
+                  )}
                 </div>
-              )}
-              {isOnline && (onlineWinner === "Timeout" || onlineWinner === "Abandoned") && (
-                <div className="board-status-alert checkmate">
-                  {onlineWinner === "Timeout"
-                    ? `⏱ ${whiteMs === 0 ? "White" : "Black"} ran out of time`
-                    : "🚪 Game abandoned"}
+
+
+                <div className="board-wrap">
+                  {is3D ? (
+                    <Board3D
+                      board={board}
+                      FILES={FILES}
+                      RANKS={RANKS}
+                      selected={selected}
+                      flash={flash}
+                      gameStatus={gameStatus}
+                      pickSquare={pickSquare}
+                      onDrop={onDrop}
+                      fileIdx={fileIdx}
+                    />
+                  ) : (
+                    <div className="board-grid">
+                      {displayRanks.map((r) =>
+                        displayFiles.map((f, fi) => {
+                          const sq = f + r;
+                          const piece = board[sq];
+                          const light = (fileIdx(sq) + r) % 2 === 0;
+
+                          const isFrom = flash && flash.fromSquares?.includes(sq);
+                          const isTo = flash && flash.toSquares?.includes(sq);
+                          const isPath = flash && flash.pathSquares?.includes(sq);
+                          const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
+                          const isCheckedKing =
+                            piece &&
+                            piece.type === "k" &&
+                            (gameStatus?.type === "check" || gameStatus?.type === "checkmate") &&
+                            piece.color === gameStatus.checkedColor;
+                          const isMatedKing =
+                            piece &&
+                            piece.type === "k" &&
+                            gameStatus?.type === "checkmate" &&
+                            piece.color === gameStatus.checkedColor;
+
+                          return (
+                            <div
+                              key={sq + (isFrom || isTo || isPath ? flash.id : "")}
+                              className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
+                              onClick={() => pickSquare(sq)}
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={() => onDrop(sq)}
+                            >
+                              {fi === 0 && <span className="coord-rank">{r}</span>}
+                              {r === displayRanks[displayRanks.length - 1] && <span className="coord-file">{f}</span>}
+                              {piece && (
+                                <div
+                                  className={`piece-disc ${piece.color === "w" ? "white-disc" : "black-disc"} ${isTo ? "piece-settle" : ""} ${isMatedKing ? "king-tilted" : ""}`}
+                                >
+                                  <span
+                                    draggable={
+                                      (mode === "freeplay" ||
+                                        (mode === "online" && piece.color === myColor && !onlineWinner)) &&
+                                      atEnd &&
+                                      piece.color === turn &&
+                                      !pendingMove
+                                    }
+                                    onDragStart={() => setDragSq(sq)}
+                                    className={piece.color === "w" ? "white-piece" : "black-piece"}
+                                  >
+                                    {GLYPH[piece.color][piece.type]}
+                                  </span>
+                                </div>
+                              )}
+                              {ghost && (
+                                <div className="ghost-piece">
+                                  <span className={ghost.color === "w" ? "white-piece" : "black-piece"}>
+                                    {GLYPH[ghost.color][ghost.type]}
+                                  </span>
+                                </div>
+                              )}
+                              {flash?.captureGhost?.sq === sq && (
+                                <>
+                                  <div className="capture-ghost">
+                                    <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                      {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                                    </span>
+                                  </div>
+                                  <div
+                                    className={`capture-inset-badge ${flash.captureGhost.color === "b" ? "for-black" : ""}`}
+                                    title={`Captured ${flash.captureGhost.color === "w" ? "White" : "Black"} ${flash.captureGhost.type.toUpperCase()}`}
+                                  >
+                                    <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                      {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
+                                    </span>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
 
-              {isOnline && renderClock(topClockColor)}
-
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, maxWidth: 454 }}>
-                <div className="captured-rail" style={{ flex: 1, flexWrap: "wrap" }}>
-                  {capturedBlack.map((p, i) => (
-                    <span key={i} className="black-piece">{GLYPH.b[p.type]}</span>
+                <div className="captured-rail">
+                  {capturedWhite.map((p, i) => (
+                    <span key={i} className="white-piece" style={{ color: "#4a3b2a" }}>
+                      {GLYPH.w[p.type]}
+                    </span>
                   ))}
                 </div>
-                {showCountdown && running && (
-                  <span className="countdown" style={{ flexShrink: 0, textAlign: "right" }}>
-                    ⏱ {countdownSeconds}s
+
+                {isOnline && renderClock(bottomClockColor)}
+              </div>
+            </div>
+
+            <div
+              className="float-resize-handle"
+              onMouseDown={(e) => startWindowResize("board", e)} onTouchStart={(e) => startWindowResize("board", e)}
+              title="Drag to resize board window"
+            />
+          </div>
+
+          {/* ================================================================ */}
+          {/* WINDOW 2: Movable, Resizable & Scalable Meta, Controls & Moves   */}
+          {/* ================================================================ */}
+          <div
+            className={`float-window side-panel ${is3D ? "mode-3d" : ""}`}
+            onMouseDown={() => setActiveFloat("panel")}
+            style={{
+              left: `${panelPos.x}px`,
+              top: `${panelPos.y}px`,
+              width: `${panelSize.w}px`,
+              height: `${panelSize.h}px`,
+              zIndex: activeFloat === "panel" ? 20 : 10,
+            }}
+          >
+            <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("panel", e)} onTouchStart={(e) => startWindowDrag("panel", e)}>
+              <span>✥ Meta, Navigation &amp; Scoresheet</span>
+              <div className="float-bar-controls">
+                <label
+                  style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", marginRight: 6 }}
+                  title="Checked: focuses & auto-scrolls to current ply & annotations. Unchecked: keeps focus locked to the board."
+                >
+                  <input
+                    type="checkbox"
+                    checked={boardFocus}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setBoardFocus(checked);
+                      if (!checked && document.activeElement) {
+                        document.activeElement.blur();
+                      }
+                    }}
+                  />
+                  Focus Inputs
+                </label>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setPanelScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
+                  title="Zoom Out Controls & Scoresheet Window"
+                >
+                  -
+                </button>
+                <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
+                  {Math.round(panelScale * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setPanelScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
+                  title="Zoom In Controls & Scoresheet Window"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="float-window-body">
+              <div className="zoom-stage" style={{ transform: `scale(${panelScale})` }}>
+                <div className="pill-row">
+                  <span className="turn-pill">
+                    <span className="dot" style={{ background: turn === "w" ? "#f7f3ea" : "#201c18" }} />
+                    {gameStatus?.isOver ? "Game Over" : `${nextMover} to move`}
+                    {!atEnd && <span style={{ color: "var(--oxblood)" }}> · ply {plyIndex}/{plies.length}</span>}
                   </span>
+
+                  {gameStatus && (
+                    <span className={`status-pill ${gameStatus.type}`}>
+                      {gameStatus.text}
+                    </span>
+                  )}
+
+                  <span className={`mode-pill ${mode === "library" ? "library" : mode === "online" ? "online" : ""}`}>
+                    {mode === "online" ? (
+                      <>
+                        <span
+                          style={{
+                            display: "inline-block",
+                            width: 8,
+                            height: 8,
+                            borderRadius: 999,
+                            background: isSocketConnected ? "#22c55e" : "#ef4444",
+                          }}
+                        />
+                        Online: {onlineUsername ? `${onlineUsername} (${onlineRole || "joining..."})` : (onlineRole || "connecting...")}
+                      </>
+                    ) : mode === "library" ? (
+                      `Library: ${gameMeta.gName.slice(0, 28)}${gameMeta.gName.length > 28 ? "…" : ""} (Id ${gameMeta.id})`
+                    ) : (
+                      "Free play"
+                    )}
+                  </span>
+                </div>
+
+                <div className="section-label">Online &amp; Players</div>
+                <div className="btn-row">
+                  <button className={`btn ${isOnline ? "active" : ""}`} onClick={isOnline ? leaveOnline : startOnline}>
+                    {isOnline ? "🌐 Online (ON) — Leave" : "🌐 Play Online"}
+                  </button>
+                  {isOnline && (
+                    <button className="btn" onClick={() => setPlayersModalOpen(true)}>
+                      👥 Who's Online ({onlinePlayersList.length})
+                    </button>
+                  )}
+                  {isOnline && onlineRole === "Spectator" && (
+                    <button className="btn primary" onClick={() => socketRef.current?.emit("joinGame")}>
+                      🎮 Join Game
+                    </button>
+                  )}
+                  {isOnline && (onlineRole === "Player 1" || onlineRole === "Player 2") && (
+                    <button className="btn" onClick={() => socketRef.current?.emit("quitGame")}>
+                      Quit Playing
+                    </button>
+                  )}
+                  {isOnline && onlineWinner && (
+                    <button className="btn primary" onClick={() => socketRef.current?.emit("reset")}>
+                      Rematch (swap sides)
+                    </button>
+                  )}
+                  {onlineToken ? (
+                    <>
+                      <button className="btn" onClick={openGames}>📚 My Games</button>
+                      <button className="btn" onClick={logoutOnline}>Logout</button>
+                    </>
+                  ) : (
+                    <button className="btn" onClick={() => setAuthOpen(true)}>🔑 Login / Register</button>
+                  )}
+                </div>
+
+                <div className="section-label">Library &amp; Position</div>
+                <div className="btn-row">
+                  <button className="btn primary" onClick={() => setLibraryOpen(true)}>Load…</button>
+                  <button className="btn" onClick={newGame}>New Game</button>
+                  <button className="btn" onClick={() => setBoardFlipped((f) => !f)}>
+                    {boardFlipped ? "🔃 Flip Board (Black)" : "🔃 Flip Board (White)"}
+                  </button>
+                  <button className={`btn ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
+                    {is3D ? "🟫 2D Board" : "🧊 3D Board"}
+                  </button>
+                  <button className="btn" onClick={openSetup}>Set Up Position…</button>
+                  <button className={`btn ${vsComputer ? "active" : ""}`} onClick={() => setVsComputer((v) => !v)}>
+                    {vsComputer ? "👤 vs.🤖 (ON)" : "👤 vs.🤖"}
+                  </button>
+                  {vsComputer && (
+                    <button className="btn" onClick={() => setAiColor((c) => (c === "b" ? "w" : "b"))}>
+                      AI: {aiColor === "w" ? "White (First)" : "Black (Second)"}
+                    </button>
+                  )}
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      const current = localStorage.getItem("user_groq_key") || "";
+                      const key = window.prompt("Enter your personal Groq API Key for AI Grandmaster Commentary (Saved locally on your browser only):", current);
+                      if (key !== null) {
+                        if (key.trim()) {
+                          localStorage.setItem("user_groq_key", key.trim());
+                          alert("API Key saved! You now have AI commentary enabled.");
+                        } else {
+                          localStorage.removeItem("user_groq_key");
+                          alert("API Key removed.");
+                        }
+                      }
+                    }}
+                  >
+                    🤖 Set AI Key
+                  </button>
+                </div>
+
+                <div className="btn-row" style={{ alignItems: "center" }}>
+                  <button className="btn primary" onClick={downloadPGN} disabled={plies.length === 0}>
+                    💾 Download PGN
+                  </button>
+                  <button className="btn" onClick={downloadCurrentGameJSON} disabled={plies.length === 0}>
+                    💾 Download JSON
+                  </button>
+                  <button className="btn" onClick={() => setExportOpen(true)}>
+                    Export / View Text
+                  </button>
+                </div>
+
+                {/* In-Game Chat Accordion */}
+                {isOnline && (
+                  <div className="chat-container">
+                    <div
+                      className="chat-header"
+                      onClick={() => {
+                        setChatOpen((o) => !o);
+                        setUnreadChat(0);
+                      }}
+                    >
+                      <span>💬 Game Chat {unreadChat > 0 && `(${unreadChat} new)`}</span>
+                      <span>{chatOpen ? "▲" : "▼"}</span>
+                    </div>
+                    {chatOpen && (
+                      <div className="chat-body">
+                        <div className="chat-messages" ref={chatScrollRef}>
+                          {chatMessages.length === 0 && (
+                            <div style={{ fontSize: 11, color: "var(--ink-soft)", fontStyle: "italic" }}>
+                              No messages yet. Send a quick phrase or chat below.
+                            </div>
+                          )}
+                          {chatMessages.map((m, idx) => (
+                            <div key={m.id || idx} className="chat-msg">
+                              <span className="chat-msg-author">{m.sender}:</span> {m.text}
+                              <span className="chat-msg-time">{m.time}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="chat-presets">
+                          {QUICK_CHAT_PRESETS.map((p, i) => (
+                            <button key={i} className="chat-chip" onClick={() => sendChatMessage(p)}>
+                              {p}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="chat-input-row">
+                          <input
+                            className="chat-input"
+                            placeholder="Type a message..."
+                            value={chatInput}
+                            onChange={(e) => setChatInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") sendChatMessage(chatInput);
+                            }}
+                          />
+                          <button className="btn small primary" onClick={() => sendChatMessage(chatInput)}>
+                            Send
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
+
+                <div className="check-row" style={{ marginTop: 12 }}>
+                  <label><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Loop</label>
+                  <label><input type="checkbox" checked={blink} onChange={(e) => setBlink(e.target.checked)} /> Blink</label>
+                  <label><input type="checkbox" checked={showCountdown} onChange={(e) => setShowCountdown(e.target.checked)} /> Show countdown</label>
+                  <label title="With Loop on: advances library games continuously">
+                    <input type="checkbox" checked={autoNext} onChange={(e) => handleAutoNextToggle(e.target.checked)} disabled={mode !== "library"} />
+                    Auto-Next/Prev
+                  </label>
+                  <span>pause: {pauseForActive}ms</span>
+                </div>
+
+                <div className="section-label">Game meta</div>
+                <div className="meta-row">
+                  <label className="meta-field">Id
+                    <input
+                      type="number"
+                      value={gameMeta.id}
+                      readOnly={!boardFocus}
+                      onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                      onChange={(e) => setGameMeta({ ...gameMeta, id: Number(e.target.value) })}
+                      style={{ width: 60 }}
+                      disabled={mode === "library"}
+                    />
+                  </label>
+                  <label className="meta-field">GName
+                    <input
+                      value={gameMeta.gName}
+                      readOnly={!boardFocus}
+                      onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                      onChange={(e) => setGameMeta({ ...gameMeta, gName: e.target.value })}
+                      style={{ width: 200 }}
+                      disabled={mode === "library"}
+                    />
+                  </label>
+                  <label
+                    className="meta-field"
+                    onDoubleClick={handlePauseForDoubleClick}
+                    style={{ cursor: "pointer", userSelect: "none" }}
+                    title="Double-click to double this value"
+                  >
+                    PauseFor (1234–60000 ms)
+                    <input
+                      type="number"
+                      min={1234}
+                      max={60000}
+                      step={500}
+                      value={gameMeta.pauseFor}
+                      readOnly={!boardFocus}
+                      onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                      onDoubleClick={handlePauseForDoubleClick}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setGameMeta((prev) => ({ ...prev, pauseFor: val }));
+                        if (activeGame) {
+                          setActiveGame((prev) => (prev ? { ...prev, chsGm: { ...prev.chsGm, PauseFor: val } } : null));
+                        }
+                      }}
+                      style={{ width: 110, cursor: "pointer" }}
+                    />
+                  </label>
+                </div>
+
+                <div className="section-label">Playback</div>
+                <div className="btn-row">
+                  <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
+                  <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
+                  <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
+                  <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
+                </div>
+
+                <div className="btn-row">
+                  <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
+                  <button className="btn" onClick={forward} disabled={atEnd}>Forward ▸</button>
+                  <button className="btn" onClick={undoLast} disabled={mode !== "freeplay" || plies.length === 0}>
+                    ↩ Take Back Move
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    value={fastN}
+                    readOnly={!boardFocus}
+                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
+                    onChange={(e) => setFastN(e.target.value)}
+                    style={{ width: 46, fontFamily: "inherit", fontSize: 12, border: "1px solid var(--walnut)", borderRadius: 3, padding: "6px 4px" }}
+                  />
+                  <button className="btn" onClick={fastForward} disabled={atEnd}>⏩ Fastmove</button>
+                  <label
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      fontSize: 12,
+                      cursor: "pointer",
+                      marginLeft: 6,
+                      color: "var(--ink-soft)",
+                    }}
+                  >
+                    <input type="checkbox" checked={autoScrollAnnot} onChange={(e) => setAutoScrollAnnot(e.target.checked)} />
+                    Auto-Scroll
+                  </label>
+                </div>
+
+                <div className="btn-row" style={{ alignItems: "center" }}>
+                  {isThinking && (
+                    <div className="floating-thinking-badge">
+                      <span>⏳</span> Computer is thinking…
+                    </div>
+                  )}
+                </div>
+
+                {/* Scoresheet with independent Annot/Sheet +/- scaling restored */}
+                <div className="scoresheet">
+                  <div className="scoresheet-head" style={{ gridTemplateColumns: scoresheetGridCols }}>
+                    <div>#</div>
+                    <div>White</div>
+                    <div>Black</div>
+                    <div>
+                      Annot{" "}
+                      <button
+                        type="button"
+                        className="btn small"
+                        style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "4px" }}
+                        onClick={() => setSheetScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
+                        title="Decrease annotation & scoresheet text size"
+                      >
+                        -
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small"
+                        style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "3px" }}
+                        onClick={() => setSheetScale((s) => Math.min(1.8, Number((s + 0.1).toFixed(1))))}
+                        title="Increase annotation & scoresheet text size"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="scoresheet-body">
+                    {rows.length === 0 && (
+                      <div className="scoresheet-row" style={{ gridTemplateColumns: scoresheetGridCols, fontSize: `${13 * sheetScale}px` }}>
+                        <div className="mv-no">—</div>
+                        <div />
+                        <div />
+                        <div style={{ color: "var(--ink-soft)" }}>no moves yet</div>
+                      </div>
+                    )}
+                    {rows.map((r) => (
+                      <div key={r.moveNo} style={{ display: "contents" }}>
+                        <div
+                          className="scoresheet-row"
+                          data-moveno={r.moveNo}
+                          style={{
+                            gridTemplateColumns: scoresheetGridCols,
+                            fontSize: `${13 * sheetScale}px`,
+                          }}
+                        >
+                          <div className="mv-no">{r.moveNo}.</div>
+                          <div
+                            className={`mv-cell ${plyIndex === r.whIndex ? "active" : ""} ${r.wh.includes("x") ? "captured-move" : ""}`}
+                            onClick={() => jumpTo(r.whIndex)}
+                          >
+                            {r.wh}
+                          </div>
+                          <div
+                            className={`mv-cell ${plyIndex === r.blIndex ? "active" : ""} ${r.bl.includes("x") ? "captured-move" : ""}`}
+                            onClick={() => r.blPlayed && jumpTo(r.blIndex)}
+                          >
+                            {r.bl}
+                          </div>
+                          <div style={{ padding: "4px 8px" }}>
+                            <textarea
+                              className="annot-input"
+                              data-annot-moveno={r.moveNo}
+                              placeholder={boardFocus ? "note…" : "check 'Focus Inputs' to edit"}
+                              readOnly={!boardFocus}
+                              onFocus={(e) => {
+                                if (!boardFocus) e.target.blur();
+                              }}
+                              value={annotations[r.moveNo]?.annot || ""}
+                              onChange={(e) => setAnnot(r.moveNo, e.target.value)}
+                              onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
+                              onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
+                              rows={3}
+                              style={{
+                                resize: "none",
+                                height: `${54 * sheetScale}px`,
+                                fontSize: `${12 * sheetScale}px`,
+                                lineHeight: `${18 * sheetScale}px`,
+                                overflowY: "auto",
+                                width: "100%",
+                                display: "block",
+                              }}
+                            />
+                          </div>
+                        </div>
+                        {r.adAnnot && (
+                          <div className="scoresheet-row" data-moveno={r.moveNo} style={{ gridTemplateColumns: scoresheetGridCols }}>
+                            <div className="adannot-row" style={{ fontSize: `${11 * sheetScale}px` }}>
+                              {r.adAnnot}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="caption">
+                  Use Load to browse recorded games or New Game to play locally. Play Online
+                  connects you to other logged-in players in real time. Link to complete source code & docs: <a href="https://github.com/manjilj/ch355"> https://github.com/manjilj/ch355</a>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="float-resize-handle"
+              onMouseDown={(e) => startWindowResize("panel", e)}
+              onTouchStart={(e) => startWindowResize("panel", e)}
+              title="Drag to resize controls & scoresheet window"
+            />
+          </div>
+        </div>
+
+        {/* Promotions Modal */}
+        {pendingMove && (
+          <div className="modal-backdrop">
+            <div className="modal">
+              <h3>Promote to…</h3>
+              <div className="promo-choices">
+                {PROMO_CHOICES.map((c) => (
+                  <button key={c.type} title={c.label} onClick={() => confirmPromotion(c.type)}>
+                    {GLYPH[pendingMove.pieceColor][c.type]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Online Users Modal */}
+        {playersModalOpen && (
+          <div className="modal-backdrop" onClick={() => setPlayersModalOpen(false)}>
+            <div className="modal" style={{ minWidth: 380 }} onClick={(e) => e.stopPropagation()}>
+              <h3>Online Room Presence</h3>
+              <div style={{ fontSize: 12, marginBottom: 14 }}>
+                Connection status:{" "}
+                <strong style={{ color: isSocketConnected ? "#15803d" : "#b91c1c" }}>
+                  {isSocketConnected ? "🟢 Connected" : "🔴 Disconnected"}
+                </strong>
               </div>
 
+              <div className="library-list">
+                <div className="library-row">
+                  <div>
+                    <div className="library-row-title">⚪ Player 1 (White)</div>
+                    <div className="library-row-meta">
+                      {player1 ? `${player1.username} ${player1.username === onlineUsername ? "(You)" : ""}` : "Open Seat — Waiting"}
+                    </div>
+                  </div>
+                </div>
+                <div className="library-row">
+                  <div>
+                    <div className="library-row-title">⚫ Player 2 (Black)</div>
+                    <div className="library-row-meta">
+                      {player2 ? `${player2.username} ${player2.username === onlineUsername ? "(You)" : ""}` : "Open Seat — Waiting"}
+                    </div>
+                  </div>
+                </div>
+                <div className="library-row">
+                  <div>
+                    <div className="library-row-title">👁️ Spectators ({spectators.length})</div>
+                    <div className="library-row-meta">
+                      {spectators.length > 0 ? spectators.map((s) => s.username).join(", ") : "No spectators"}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-              <div className="board-wrap">
-                {is3D ? (
-                  <Board3D
-                    board={board}
-                    FILES={FILES}
-                    RANKS={RANKS}
-                    selected={selected}
-                    flash={flash}
-                    gameStatus={gameStatus}
-                    pickSquare={pickSquare}
-                    onDrop={onDrop}
-                    fileIdx={fileIdx}
-                  />
-                ) : (
-                  <div className="board-grid">
-                    {displayRanks.map((r) =>
-                      displayFiles.map((f, fi) => {
+              <div className="btn-row">
+                <button className="btn" onClick={copyInviteLink}>
+                  {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Room Link"}
+                </button>
+                <button className="btn primary" onClick={() => setPlayersModalOpen(false)}>
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Game Library Modal */}
+        {libraryOpen && (
+          <div className="modal-backdrop" onClick={() => setLibraryOpen(false)}>
+            <div className="modal" style={{ minWidth: 460 }} onClick={(e) => e.stopPropagation()}>
+              <h3>Game library</h3>
+              <div className="library-list">
+                {library.map((g) => (
+                  <div className="library-row" key={g.chsGm.Id}>
+                    <div>
+                      <div className="library-row-title">{g.chsGm.GName}</div>
+                      <div className="library-row-meta">
+                        Id {g.chsGm.Id} · pause {g.chsGm.PauseFor}ms · {g.moves.length} recorded move-pairs
+                      </div>
+                    </div>
+                    <button className="btn primary" onClick={() => loadGame(g)}>Load</button>
+                  </div>
+                ))}
+              </div>
+              <div className="section-label">Import a game (JSON)</div>
+              <textarea
+                className="import-area"
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder='{ "chsGm": { ... }, "moves": [ ... ] }'
+              />
+              {importError && <div className="import-error">{importError}</div>}
+              <div className="btn-row">
+                <button className="btn primary" onClick={importGame}>Add to library</button>
+                <button className="btn" onClick={() => setLibraryOpen(false)}>Close</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Export Modal */}
+        {exportOpen && (
+          <div className="modal-backdrop" onClick={() => setExportOpen(false)}>
+            <div className="modal" style={{ minWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+              <h3>Export — CHSGM / MOVES</h3>
+              <textarea ref={taRef} className="export-area" readOnly value={JSON.stringify(exportPayload(), null, 2)} />
+              <div className="btn-row">
+                <button className="btn" onClick={() => { taRef.current.select(); document.execCommand("copy"); }}>Copy</button>
+                <button className="btn primary" onClick={downloadJSON}>Download .json</button>
+                <button className="btn" onClick={() => setExportOpen(false)}>Close</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Board Setup Modal */}
+        {setupOpen && (
+          <div className="modal-backdrop" onClick={() => setSetupOpen(false)}>
+            <div className="modal setup-modal" onClick={(e) => e.stopPropagation()}>
+              <h3>Set up position</h3>
+              <div className="setup-layout">
+                <div className="board-wrap" style={{ padding: 12 }}>
+                  <div className="setup-board-grid">
+                    {RANKS.map((r) =>
+                      FILES.map((f) => {
                         const sq = f + r;
-                        const piece = board[sq];
+                        const piece = setupSquares[sq];
                         const light = (fileIdx(sq) + r) % 2 === 0;
-
-                        const isFrom = flash && flash.fromSquares?.includes(sq);
-                        const isTo = flash && flash.toSquares?.includes(sq);
-                        const isPath = flash && flash.pathSquares?.includes(sq);
-                        const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
-                        const isCheckedKing =
-                          piece &&
-                          piece.type === "k" &&
-                          (gameStatus?.type === "check" || gameStatus?.type === "checkmate") &&
-                          piece.color === gameStatus.checkedColor;
-                        const isMatedKing =
-                          piece &&
-                          piece.type === "k" &&
-                          gameStatus?.type === "checkmate" &&
-                          piece.color === gameStatus.checkedColor;
-
                         return (
                           <div
-                            key={sq + (isFrom || isTo || isPath ? flash.id : "")}
-                            className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
-                            onClick={() => pickSquare(sq)}
+                            key={sq}
+                            className={`setup-square ${light ? "light" : "dark"}`}
+                            onClick={() => setupPlaceOrClear(sq)}
                             onDragOver={(e) => e.preventDefault()}
-                            onDrop={() => onDrop(sq)}
+                            onDrop={() => setupOnDrop(sq)}
                           >
-                            {fi === 0 && <span className="coord-rank">{r}</span>}
-                            {r === displayRanks[displayRanks.length - 1] && <span className="coord-file">{f}</span>}
                             {piece && (
-                              <div
-                                className={`piece-disc ${piece.color === "w" ? "white-disc" : "black-disc"} ${isTo ? "piece-settle" : ""} ${isMatedKing ? "king-tilted" : ""}`}
+                              <span
+                                draggable
+                                onDragStart={() => setSetupDragSq(sq)}
+                                className={piece.color === "w" ? "white-piece" : "black-piece"}
                               >
-                                <span
-                                  draggable={
-                                    (mode === "freeplay" ||
-                                      (mode === "online" && piece.color === myColor && !onlineWinner)) &&
-                                    atEnd &&
-                                    piece.color === turn &&
-                                    !pendingMove
-                                  }
-                                  onDragStart={() => setDragSq(sq)}
-                                  className={piece.color === "w" ? "white-piece" : "black-piece"}
-                                >
-                                  {GLYPH[piece.color][piece.type]}
-                                </span>
-                              </div>
-                            )}
-                            {ghost && (
-                              <div className="ghost-piece">
-                                <span className={ghost.color === "w" ? "white-piece" : "black-piece"}>
-                                  {GLYPH[ghost.color][ghost.type]}
-                                </span>
-                              </div>
-                            )}
-                            {flash?.captureGhost?.sq === sq && (
-                              <>
-                                <div className="capture-ghost">
-                                  <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-                                    {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
-                                  </span>
-                                </div>
-                                <div
-                                  className={`capture-inset-badge ${flash.captureGhost.color === "b" ? "for-black" : ""}`}
-                                  title={`Captured ${flash.captureGhost.color === "w" ? "White" : "Black"} ${flash.captureGhost.type.toUpperCase()}`}
-                                >
-                                  <span className={flash.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-                                    {GLYPH[flash.captureGhost.color][flash.captureGhost.type]}
-                                  </span>
-                                </div>
-                              </>
+                                {GLYPH[piece.color][piece.type]}
+                              </span>
                             )}
                           </div>
                         );
                       })
                     )}
                   </div>
-                )}
-              </div>
-
-              <div className="captured-rail">
-                {capturedWhite.map((p, i) => (
-                  <span key={i} className="white-piece" style={{ color: "#4a3b2a" }}>
-                    {GLYPH.w[p.type]}
-                  </span>
-                ))}
-              </div>
-
-              {isOnline && renderClock(bottomClockColor)}
-            </div>
-          </div>
-
-          <div
-            className="float-resize-handle"
-            onMouseDown={(e) => startWindowResize("board", e)} onTouchStart={(e) => startWindowResize("board", e)}
-            title="Drag to resize board window"
-          />
-        </div>
-
-        {/* ================================================================ */}
-        {/* WINDOW 2: Movable, Resizable & Scalable Meta, Controls & Moves   */}
-        {/* ================================================================ */}
-        <div
-          className={`float-window side-panel ${is3D ? "mode-3d" : ""}`}
-          onMouseDown={() => setActiveFloat("panel")}
-          style={{
-            left: `${panelPos.x}px`,
-            top: `${panelPos.y}px`,
-            width: `${panelSize.w}px`,
-            height: `${panelSize.h}px`,
-            zIndex: activeFloat === "panel" ? 20 : 10,
-          }}
-        >
-          <div className="entity-drag-bar" onMouseDown={(e) => startWindowDrag("panel", e)} onTouchStart={(e) => startWindowDrag("panel", e)}>
-            <span>✥ Meta, Navigation &amp; Scoresheet</span>
-            <div className="float-bar-controls">
-              <label
-                style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", marginRight: 6 }}
-                title="Checked: focuses & auto-scrolls to current ply & annotations. Unchecked: keeps focus locked to the board."
-              >
-                <input
-                  type="checkbox"
-                  checked={boardFocus}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setBoardFocus(checked);
-                    if (!checked && document.activeElement) {
-                      document.activeElement.blur();
-                    }
-                  }}
-                />
-                Focus Inputs
-              </label>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => setPanelScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(1))))}
-                title="Zoom Out Controls & Scoresheet Window"
-              >
-                -
-              </button>
-              <span style={{ fontSize: 10, minWidth: 34, textAlign: "center" }}>
-                {Math.round(panelScale * 100)}%
-              </span>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => setPanelScale((s) => Math.min(2.0, Number((s + 0.1).toFixed(1))))}
-                title="Zoom In Controls & Scoresheet Window"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="float-window-body">
-            <div className="zoom-stage" style={{ transform: `scale(${panelScale})` }}>
-              <div className="pill-row">
-                <span className="turn-pill">
-                  <span className="dot" style={{ background: turn === "w" ? "#f7f3ea" : "#201c18" }} />
-                  {gameStatus?.isOver ? "Game Over" : `${nextMover} to move`}
-                  {!atEnd && <span style={{ color: "var(--oxblood)" }}> · ply {plyIndex}/{plies.length}</span>}
-                </span>
-
-                {gameStatus && (
-                  <span className={`status-pill ${gameStatus.type}`}>
-                    {gameStatus.text}
-                  </span>
-                )}
-
-                <span className={`mode-pill ${mode === "library" ? "library" : mode === "online" ? "online" : ""}`}>
-                  {mode === "online" ? (
-                    <>
-                      <span
-                        style={{
-                          display: "inline-block",
-                          width: 8,
-                          height: 8,
-                          borderRadius: 999,
-                          background: isSocketConnected ? "#22c55e" : "#ef4444",
-                        }}
-                      />
-                      Online: {onlineUsername ? `${onlineUsername} (${onlineRole || "joining..."})` : (onlineRole || "connecting...")}
-                    </>
-                  ) : mode === "library" ? (
-                    `Library: ${gameMeta.gName.slice(0, 28)}${gameMeta.gName.length > 28 ? "…" : ""} (Id ${gameMeta.id})`
-                  ) : (
-                    "Free play"
-                  )}
-                </span>
-              </div>
-
-              <div className="section-label">Online &amp; Players</div>
-              <div className="btn-row">
-                <button className={`btn ${isOnline ? "active" : ""}`} onClick={isOnline ? leaveOnline : startOnline}>
-                  {isOnline ? "🌐 Online (ON) — Leave" : "🌐 Play Online"}
-                </button>
-                {isOnline && (
-                  <button className="btn" onClick={() => setPlayersModalOpen(true)}>
-                    👥 Who's Online ({onlinePlayersList.length})
-                  </button>
-                )}
-                {isOnline && onlineRole === "Spectator" && (
-                  <button className="btn primary" onClick={() => socketRef.current?.emit("joinGame")}>
-                    🎮 Join Game
-                  </button>
-                )}
-                {isOnline && (onlineRole === "Player 1" || onlineRole === "Player 2") && (
-                  <button className="btn" onClick={() => socketRef.current?.emit("quitGame")}>
-                    Quit Playing
-                  </button>
-                )}
-                {isOnline && onlineWinner && (
-                  <button className="btn primary" onClick={() => socketRef.current?.emit("reset")}>
-                    Rematch (swap sides)
-                  </button>
-                )}
-                {onlineToken ? (
-                  <>
-                    <button className="btn" onClick={openGames}>📚 My Games</button>
-                    <button className="btn" onClick={logoutOnline}>Logout</button>
-                  </>
-                ) : (
-                  <button className="btn" onClick={() => setAuthOpen(true)}>🔑 Login / Register</button>
-                )}
-              </div>
-
-              <div className="section-label">Library &amp; Position</div>
-              <div className="btn-row">
-                <button className="btn primary" onClick={() => setLibraryOpen(true)}>Load…</button>
-                <button className="btn" onClick={newGame}>New Game</button>
-                <button className="btn" onClick={() => setBoardFlipped((f) => !f)}>
-                  {boardFlipped ? "🔃 Flip Board (Black)" : "🔃 Flip Board (White)"}
-                </button>
-                <button className={`btn ${is3D ? "active" : ""}`} onClick={() => setIs3D((v) => !v)}>
-                  {is3D ? "🟫 2D Board" : "🧊 3D Board"}
-                </button>
-                <button className="btn" onClick={openSetup}>Set Up Position…</button>
-                <button className={`btn ${vsComputer ? "active" : ""}`} onClick={() => setVsComputer((v) => !v)}>
-                  {vsComputer ? "👤 vs.🤖 (ON)" : "👤 vs.🤖"}
-                </button>
-                {vsComputer && (
-                  <button className="btn" onClick={() => setAiColor((c) => (c === "b" ? "w" : "b"))}>
-                    AI: {aiColor === "w" ? "White (First)" : "Black (Second)"}
-                  </button>
-                )}
-                <button
-                  className="btn"
-                  onClick={() => {
-                    const current = localStorage.getItem("user_groq_key") || "";
-                    const key = window.prompt("Enter your personal Groq API Key for AI Grandmaster Commentary (Saved locally on your browser only):", current);
-                    if (key !== null) {
-                      if (key.trim()) {
-                        localStorage.setItem("user_groq_key", key.trim());
-                        alert("API Key saved! You now have AI commentary enabled.");
-                      } else {
-                        localStorage.removeItem("user_groq_key");
-                        alert("API Key removed.");
-                      }
-                    }
-                  }}
-                >
-                  🤖 Set AI Key
-                </button>
-              </div>
-
-              <div className="btn-row" style={{ alignItems: "center" }}>
-                <button className="btn primary" onClick={downloadPGN} disabled={plies.length === 0}>
-                  💾 Download PGN
-                </button>
-                <button className="btn" onClick={downloadCurrentGameJSON} disabled={plies.length === 0}>
-                  💾 Download JSON
-                </button>
-                <button className="btn" onClick={() => setExportOpen(true)}>
-                  Export / View Text
-                </button>
-              </div>
-
-              {/* In-Game Chat Accordion */}
-              {isOnline && (
-                <div className="chat-container">
-                  <div
-                    className="chat-header"
-                    onClick={() => {
-                      setChatOpen((o) => !o);
-                      setUnreadChat(0);
-                    }}
-                  >
-                    <span>💬 Game Chat {unreadChat > 0 && `(${unreadChat} new)`}</span>
-                    <span>{chatOpen ? "▲" : "▼"}</span>
-                  </div>
-                  {chatOpen && (
-                    <div className="chat-body">
-                      <div className="chat-messages" ref={chatScrollRef}>
-                        {chatMessages.length === 0 && (
-                          <div style={{ fontSize: 11, color: "var(--ink-soft)", fontStyle: "italic" }}>
-                            No messages yet. Send a quick phrase or chat below.
-                          </div>
-                        )}
-                        {chatMessages.map((m, idx) => (
-                          <div key={m.id || idx} className="chat-msg">
-                            <span className="chat-msg-author">{m.sender}:</span> {m.text}
-                            <span className="chat-msg-time">{m.time}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="chat-presets">
-                        {QUICK_CHAT_PRESETS.map((p, i) => (
-                          <button key={i} className="chat-chip" onClick={() => sendChatMessage(p)}>
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="chat-input-row">
-                        <input
-                          className="chat-input"
-                          placeholder="Type a message..."
-                          value={chatInput}
-                          onChange={(e) => setChatInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") sendChatMessage(chatInput);
-                          }}
-                        />
-                        <button className="btn small primary" onClick={() => sendChatMessage(chatInput)}>
-                          Send
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="check-row" style={{ marginTop: 12 }}>
-                <label><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> Loop</label>
-                <label><input type="checkbox" checked={blink} onChange={(e) => setBlink(e.target.checked)} /> Blink</label>
-                <label><input type="checkbox" checked={showCountdown} onChange={(e) => setShowCountdown(e.target.checked)} /> Show countdown</label>
-                <label title="With Loop on: advances library games continuously">
-                  <input type="checkbox" checked={autoNext} onChange={(e) => handleAutoNextToggle(e.target.checked)} disabled={mode !== "library"} />
-                  Auto-Next/Prev
-                </label>
-                <span>pause: {pauseForActive}ms</span>
-              </div>
-
-              <div className="section-label">Game meta</div>
-              <div className="meta-row">
-                <label className="meta-field">Id
-                  <input
-                    type="number"
-                    value={gameMeta.id}
-                    readOnly={!boardFocus}
-                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
-                    onChange={(e) => setGameMeta({ ...gameMeta, id: Number(e.target.value) })}
-                    style={{ width: 60 }}
-                    disabled={mode === "library"}
-                  />
-                </label>
-                <label className="meta-field">GName
-                  <input
-                    value={gameMeta.gName}
-                    readOnly={!boardFocus}
-                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
-                    onChange={(e) => setGameMeta({ ...gameMeta, gName: e.target.value })}
-                    style={{ width: 200 }}
-                    disabled={mode === "library"}
-                  />
-                </label>
-                <label
-                  className="meta-field"
-                  onDoubleClick={handlePauseForDoubleClick}
-                  style={{ cursor: "pointer", userSelect: "none" }}
-                  title="Double-click to double this value"
-                >
-                  PauseFor (1234–60000 ms)
-                  <input
-                    type="number"
-                    min={1234}
-                    max={60000}
-                    step={500}
-                    value={gameMeta.pauseFor}
-                    readOnly={!boardFocus}
-                    onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
-                    onDoubleClick={handlePauseForDoubleClick}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setGameMeta((prev) => ({ ...prev, pauseFor: val }));
-                      if (activeGame) {
-                        setActiveGame((prev) => (prev ? { ...prev, chsGm: { ...prev.chsGm, PauseFor: val } } : null));
-                      }
-                    }}
-                    style={{ width: 110, cursor: "pointer" }}
-                  />
-                </label>
-              </div>
-
-              <div className="section-label">Playback</div>
-              <div className="btn-row">
-                <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
-                <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
-                <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
-                <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
-              </div>
-
-              <div className="btn-row">
-                <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
-                <button className="btn" onClick={forward} disabled={atEnd}>Forward ▸</button>
-                <button className="btn" onClick={undoLast} disabled={mode !== "freeplay" || plies.length === 0}>
-                  ↩ Take Back Move
-                </button>
-                <input
-                  type="number"
-                  min={1}
-                  value={fastN}
-                  readOnly={!boardFocus}
-                  onFocus={(e) => { if (!boardFocus) e.target.blur(); }}
-                  onChange={(e) => setFastN(e.target.value)}
-                  style={{ width: 46, fontFamily: "inherit", fontSize: 12, border: "1px solid var(--walnut)", borderRadius: 3, padding: "6px 4px" }}
-                />
-                <button className="btn" onClick={fastForward} disabled={atEnd}>⏩ Fastmove</button>
-                <label
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 5,
-                    fontSize: 12,
-                    cursor: "pointer",
-                    marginLeft: 6,
-                    color: "var(--ink-soft)",
-                  }}
-                >
-                  <input type="checkbox" checked={autoScrollAnnot} onChange={(e) => setAutoScrollAnnot(e.target.checked)} />
-                  Auto-Scroll
-                </label>
-              </div>
-
-              <div className="btn-row" style={{ alignItems: "center" }}>
-                {isThinking && (
-                  <div className="floating-thinking-badge">
-                    <span>⏳</span> Computer is thinking…
-                  </div>
-                )}
-              </div>
-
-              {/* Scoresheet with independent Annot/Sheet +/- scaling restored */}
-              <div className="scoresheet">
-                <div className="scoresheet-head" style={{ gridTemplateColumns: scoresheetGridCols }}>
-                  <div>#</div>
-                  <div>White</div>
-                  <div>Black</div>
-                  <div>
-                    Annot{" "}
-                    <button
-                      type="button"
-                      className="btn small"
-                      style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "4px" }}
-                      onClick={() => setSheetScale((s) => Math.max(0.7, Number((s - 0.1).toFixed(1))))}
-                      title="Decrease annotation & scoresheet text size"
-                    >
-                      -
-                    </button>
-                    <button
-                      type="button"
-                      className="btn small"
-                      style={{ padding: "0 5px", height: "18px", lineHeight: "16px", minWidth: "18px", marginLeft: "3px" }}
-                      onClick={() => setSheetScale((s) => Math.min(1.8, Number((s + 0.1).toFixed(1))))}
-                      title="Increase annotation & scoresheet text size"
-                    >
-                      +
-                    </button>
-                  </div>
                 </div>
 
-                <div className="scoresheet-body">
-                  {rows.length === 0 && (
-                    <div className="scoresheet-row" style={{ gridTemplateColumns: scoresheetGridCols, fontSize: `${13 * sheetScale}px` }}>
-                      <div className="mv-no">—</div>
-                      <div />
-                      <div />
-                      <div style={{ color: "var(--ink-soft)" }}>no moves yet</div>
-                    </div>
-                  )}
-                  {rows.map((r) => (
-                    <div key={r.moveNo} style={{ display: "contents" }}>
-                      <div
-                        className="scoresheet-row"
-                        data-moveno={r.moveNo}
-                        style={{
-                          gridTemplateColumns: scoresheetGridCols,
-                          fontSize: `${13 * sheetScale}px`,
-                        }}
+                <div className="setup-side">
+                  <div className="section-label">White pieces</div>
+                  <div className="setup-palette-row">
+                    {["k", "q", "r", "b", "n", "p"].map((t) => (
+                      <button
+                        key={"w" + t}
+                        className={`setup-piece-btn ${setupTool && setupTool.color === "w" && setupTool.type === t ? "active" : ""}`}
+                        onClick={() => setSetupTool({ type: t, color: "w" })}
                       >
-                        <div className="mv-no">{r.moveNo}.</div>
-                        <div
-                          className={`mv-cell ${plyIndex === r.whIndex ? "active" : ""} ${r.wh.includes("x") ? "captured-move" : ""}`}
-                          onClick={() => jumpTo(r.whIndex)}
-                        >
-                          {r.wh}
-                        </div>
-                        <div
-                          className={`mv-cell ${plyIndex === r.blIndex ? "active" : ""} ${r.bl.includes("x") ? "captured-move" : ""}`}
-                          onClick={() => r.blPlayed && jumpTo(r.blIndex)}
-                        >
-                          {r.bl}
-                        </div>
-                        <div style={{ padding: "4px 8px" }}>
-                          <textarea
-                            className="annot-input"
-                            data-annot-moveno={r.moveNo}
-                            placeholder={boardFocus ? "note…" : "check 'Focus Inputs' to edit"}
-                            readOnly={!boardFocus}
-                            onFocus={(e) => {
-                              if (!boardFocus) e.target.blur();
-                            }}
-                            value={annotations[r.moveNo]?.annot || ""}
-                            onChange={(e) => setAnnot(r.moveNo, e.target.value)}
-                            onMouseEnter={(e) => handleAnnotMouseEnter(e.currentTarget)}
-                            onMouseLeave={(e) => handleAnnotMouseLeave(e.currentTarget)}
-                            rows={3}
-                            style={{
-                              resize: "none",
-                              height: `${54 * sheetScale}px`,
-                              fontSize: `${12 * sheetScale}px`,
-                              lineHeight: `${18 * sheetScale}px`,
-                              overflowY: "auto",
-                              width: "100%",
-                              display: "block",
-                            }}
+                        {GLYPH.w[t]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="section-label">Black pieces</div>
+                  <div className="setup-palette-row">
+                    {["k", "q", "r", "b", "n", "p"].map((t) => (
+                      <button
+                        key={"b" + t}
+                        className={`setup-piece-btn ${setupTool && setupTool.color === "b" && setupTool.type === t ? "active" : ""}`}
+                        onClick={() => setSetupTool({ type: t, color: "b" })}
+                      >
+                        {GLYPH.b[t]}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    className={`setup-eraser-btn ${!setupTool ? "active" : ""}`}
+                    onClick={() => setSetupTool(null)}
+                  >
+                    Eraser (click square to remove)
+                  </button>
+
+                  <div className="section-label">Side to move first</div>
+                  <div className="setup-turn-row">
+                    <button className={`btn ${setupTurn === "w" ? "active" : ""}`} onClick={() => setSetupTurn("w")}>White</button>
+                    <button className={`btn ${setupTurn === "b" ? "active" : ""}`} onClick={() => setSetupTurn("b")}>Black</button>
+                  </div>
+
+                  <div className="btn-row">
+                    <button className="btn" onClick={setupStandardBoard}>Standard setup</button>
+                    <button className="btn" onClick={setupClearBoard}>Clear board</button>
+                  </div>
+                </div>
+              </div>
+
+              {setupError && <div className="import-error">{setupError}</div>}
+
+              <div className="btn-row" style={{ marginTop: 14 }}>
+                <button className="btn primary" onClick={startFromSetup}>Start game from here</button>
+                <button className="btn" onClick={() => setSetupOpen(false)}>Cancel</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Auth Modal */}
+        {authOpen && (
+          <div className="modal-backdrop" onClick={() => setAuthOpen(false)}>
+            <div className="modal" onClick={(e) => e.stopPropagation()}>
+              <Auth onLogin={handleLoginSuccess} />
+              <div className="btn-row" style={{ marginTop: 12 }}>
+                <button className="btn" onClick={() => setAuthOpen(false)}>Cancel</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Saved Online Games Modal */}
+        {gamesOpen && (
+          <div className="modal-backdrop" onClick={() => setGamesOpen(false)}>
+            <div className="modal" style={{ minWidth: 560 }} onClick={(e) => e.stopPropagation()}>
+              <h3>Saved online games</h3>
+              {gamesError && <div className="import-error">{gamesError}</div>}
+              <div className="library-list">
+                {gamesList.length === 0 && (
+                  <div className="library-row"><span className="library-row-meta">No saved games yet.</span></div>
+                )}
+                {gamesList.map((g) => (
+                  <div className="library-row" key={g.id} style={{ flexWrap: "wrap" }}>
+                    <div style={{ flex: 1, minWidth: 220 }}>
+                      {editingGame && editingGame.id === g.id ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                          <input
+                            className="games-input"
+                            placeholder="Title"
+                            value={editingGame.title}
+                            onChange={(e) => setEditingGame({ ...editingGame, title: e.target.value })}
+                          />
+                          <input
+                            className="games-input"
+                            placeholder="Notes"
+                            value={editingGame.notes}
+                            onChange={(e) => setEditingGame({ ...editingGame, notes: e.target.value })}
                           />
                         </div>
-                      </div>
-                      {r.adAnnot && (
-                        <div className="scoresheet-row" data-moveno={r.moveNo} style={{ gridTemplateColumns: scoresheetGridCols }}>
-                          <div className="adannot-row" style={{ fontSize: `${11 * sheetScale}px` }}>
-                            {r.adAnnot}
+                      ) : (
+                        <>
+                          <div className="library-row-title">{g.title || `${g.white_username} vs ${g.black_username}`}</div>
+                          <div className="library-row-meta">
+                            #{g.id} · {new Date(g.started_at).toLocaleString()} · {g.result}
+                            {g.winner_username ? ` · won by ${g.winner_username}` : ""}
                           </div>
-                        </div>
+                          {g.notes && <div className="library-row-meta">{g.notes}</div>}
+                        </>
                       )}
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="caption">
-                Use Load to browse recorded games or New Game to play locally. Play Online
-                connects you to other logged-in players in real time. Link to complete source code & docs: <a href="https://github.com/manjilj/ch355"> https://github.com/manjilj/ch355</a>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="float-resize-handle"
-            onMouseDown={(e) => startWindowResize("panel", e)}
-            onTouchStart={(e) => startWindowResize("panel", e)}
-            title="Drag to resize controls & scoresheet window"
-          />
-        </div>
-      </div>
-
-      {/* Promotions Modal */}
-      {pendingMove && (
-        <div className="modal-backdrop">
-          <div className="modal">
-            <h3>Promote to…</h3>
-            <div className="promo-choices">
-              {PROMO_CHOICES.map((c) => (
-                <button key={c.type} title={c.label} onClick={() => confirmPromotion(c.type)}>
-                  {GLYPH[pendingMove.pieceColor][c.type]}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Online Users Modal */}
-      {playersModalOpen && (
-        <div className="modal-backdrop" onClick={() => setPlayersModalOpen(false)}>
-          <div className="modal" style={{ minWidth: 380 }} onClick={(e) => e.stopPropagation()}>
-            <h3>Online Room Presence</h3>
-            <div style={{ fontSize: 12, marginBottom: 14 }}>
-              Connection status:{" "}
-              <strong style={{ color: isSocketConnected ? "#15803d" : "#b91c1c" }}>
-                {isSocketConnected ? "🟢 Connected" : "🔴 Disconnected"}
-              </strong>
-            </div>
-
-            <div className="library-list">
-              <div className="library-row">
-                <div>
-                  <div className="library-row-title">⚪ Player 1 (White)</div>
-                  <div className="library-row-meta">
-                    {player1 ? `${player1.username} ${player1.username === onlineUsername ? "(You)" : ""}` : "Open Seat — Waiting"}
-                  </div>
-                </div>
-              </div>
-              <div className="library-row">
-                <div>
-                  <div className="library-row-title">⚫ Player 2 (Black)</div>
-                  <div className="library-row-meta">
-                    {player2 ? `${player2.username} ${player2.username === onlineUsername ? "(You)" : ""}` : "Open Seat — Waiting"}
-                  </div>
-                </div>
-              </div>
-              <div className="library-row">
-                <div>
-                  <div className="library-row-title">👁️ Spectators ({spectators.length})</div>
-                  <div className="library-row-meta">
-                    {spectators.length > 0 ? spectators.map((s) => s.username).join(", ") : "No spectators"}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="btn-row">
-              <button className="btn" onClick={copyInviteLink}>
-                {copyFeedback ? `✓ ${copyFeedback}` : "📋 Copy Room Link"}
-              </button>
-              <button className="btn primary" onClick={() => setPlayersModalOpen(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Game Library Modal */}
-      {libraryOpen && (
-        <div className="modal-backdrop" onClick={() => setLibraryOpen(false)}>
-          <div className="modal" style={{ minWidth: 460 }} onClick={(e) => e.stopPropagation()}>
-            <h3>Game library</h3>
-            <div className="library-list">
-              {library.map((g) => (
-                <div className="library-row" key={g.chsGm.Id}>
-                  <div>
-                    <div className="library-row-title">{g.chsGm.GName}</div>
-                    <div className="library-row-meta">
-                      Id {g.chsGm.Id} · pause {g.chsGm.PauseFor}ms · {g.moves.length} recorded move-pairs
+                    <div className="btn-row" style={{ margin: 0 }}>
+                      {editingGame && editingGame.id === g.id ? (
+                        <>
+                          <button className="btn primary" onClick={saveEditedGame}>Save</button>
+                          <button className="btn" onClick={() => setEditingGame(null)}>Cancel</button>
+                        </>
+                      ) : (
+                        <>
+                          <button className="btn primary" onClick={() => viewSavedGame(g.id)}>View</button>
+                          <button className="btn" onClick={() => exportSavedGame(g.id)}>Export JSON</button>
+                          <button className="btn" onClick={() => setEditingGame({ id: g.id, title: g.title || "", notes: g.notes || "" })}>Edit</button>
+                          <button className="btn" onClick={() => deleteSavedGame(g.id)}>Delete</button>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <button className="btn primary" onClick={() => loadGame(g)}>Load</button>
-                </div>
-              ))}
-            </div>
-            <div className="section-label">Import a game (JSON)</div>
-            <textarea
-              className="import-area"
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              placeholder='{ "chsGm": { ... }, "moves": [ ... ] }'
-            />
-            {importError && <div className="import-error">{importError}</div>}
-            <div className="btn-row">
-              <button className="btn primary" onClick={importGame}>Add to library</button>
-              <button className="btn" onClick={() => setLibraryOpen(false)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Export Modal */}
-      {exportOpen && (
-        <div className="modal-backdrop" onClick={() => setExportOpen(false)}>
-          <div className="modal" style={{ minWidth: 420 }} onClick={(e) => e.stopPropagation()}>
-            <h3>Export — CHSGM / MOVES</h3>
-            <textarea ref={taRef} className="export-area" readOnly value={JSON.stringify(exportPayload(), null, 2)} />
-            <div className="btn-row">
-              <button className="btn" onClick={() => { taRef.current.select(); document.execCommand("copy"); }}>Copy</button>
-              <button className="btn primary" onClick={downloadJSON}>Download .json</button>
-              <button className="btn" onClick={() => setExportOpen(false)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Board Setup Modal */}
-      {setupOpen && (
-        <div className="modal-backdrop" onClick={() => setSetupOpen(false)}>
-          <div className="modal setup-modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Set up position</h3>
-            <div className="setup-layout">
-              <div className="board-wrap" style={{ padding: 12 }}>
-                <div className="setup-board-grid">
-                  {RANKS.map((r) =>
-                    FILES.map((f) => {
-                      const sq = f + r;
-                      const piece = setupSquares[sq];
-                      const light = (fileIdx(sq) + r) % 2 === 0;
-                      return (
-                        <div
-                          key={sq}
-                          className={`setup-square ${light ? "light" : "dark"}`}
-                          onClick={() => setupPlaceOrClear(sq)}
-                          onDragOver={(e) => e.preventDefault()}
-                          onDrop={() => setupOnDrop(sq)}
-                        >
-                          {piece && (
-                            <span
-                              draggable
-                              onDragStart={() => setSetupDragSq(sq)}
-                              className={piece.color === "w" ? "white-piece" : "black-piece"}
-                            >
-                              {GLYPH[piece.color][piece.type]}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
+                ))}
               </div>
-
-              <div className="setup-side">
-                <div className="section-label">White pieces</div>
-                <div className="setup-palette-row">
-                  {["k", "q", "r", "b", "n", "p"].map((t) => (
-                    <button
-                      key={"w" + t}
-                      className={`setup-piece-btn ${setupTool && setupTool.color === "w" && setupTool.type === t ? "active" : ""}`}
-                      onClick={() => setSetupTool({ type: t, color: "w" })}
-                    >
-                      {GLYPH.w[t]}
-                    </button>
-                  ))}
-                </div>
-                <div className="section-label">Black pieces</div>
-                <div className="setup-palette-row">
-                  {["k", "q", "r", "b", "n", "p"].map((t) => (
-                    <button
-                      key={"b" + t}
-                      className={`setup-piece-btn ${setupTool && setupTool.color === "b" && setupTool.type === t ? "active" : ""}`}
-                      onClick={() => setSetupTool({ type: t, color: "b" })}
-                    >
-                      {GLYPH.b[t]}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className={`setup-eraser-btn ${!setupTool ? "active" : ""}`}
-                  onClick={() => setSetupTool(null)}
-                >
-                  Eraser (click square to remove)
-                </button>
-
-                <div className="section-label">Side to move first</div>
-                <div className="setup-turn-row">
-                  <button className={`btn ${setupTurn === "w" ? "active" : ""}`} onClick={() => setSetupTurn("w")}>White</button>
-                  <button className={`btn ${setupTurn === "b" ? "active" : ""}`} onClick={() => setSetupTurn("b")}>Black</button>
-                </div>
-
-                <div className="btn-row">
-                  <button className="btn" onClick={setupStandardBoard}>Standard setup</button>
-                  <button className="btn" onClick={setupClearBoard}>Clear board</button>
-                </div>
-              </div>
-            </div>
-
-            {setupError && <div className="import-error">{setupError}</div>}
-
-            <div className="btn-row" style={{ marginTop: 14 }}>
-              <button className="btn primary" onClick={startFromSetup}>Start game from here</button>
-              <button className="btn" onClick={() => setSetupOpen(false)}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Auth Modal */}
-      {authOpen && (
-        <div className="modal-backdrop" onClick={() => setAuthOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <Auth onLogin={handleLoginSuccess} />
-            <div className="btn-row" style={{ marginTop: 12 }}>
-              <button className="btn" onClick={() => setAuthOpen(false)}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Saved Online Games Modal */}
-      {gamesOpen && (
-        <div className="modal-backdrop" onClick={() => setGamesOpen(false)}>
-          <div className="modal" style={{ minWidth: 560 }} onClick={(e) => e.stopPropagation()}>
-            <h3>Saved online games</h3>
-            {gamesError && <div className="import-error">{gamesError}</div>}
-            <div className="library-list">
-              {gamesList.length === 0 && (
-                <div className="library-row"><span className="library-row-meta">No saved games yet.</span></div>
+              {gameExportText && (
+                <>
+                  <div className="section-label">chessGames.json entry</div>
+                  <textarea className="export-area" readOnly value={gameExportText} />
+                </>
               )}
-              {gamesList.map((g) => (
-                <div className="library-row" key={g.id} style={{ flexWrap: "wrap" }}>
-                  <div style={{ flex: 1, minWidth: 220 }}>
-                    {editingGame && editingGame.id === g.id ? (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <input
-                          className="games-input"
-                          placeholder="Title"
-                          value={editingGame.title}
-                          onChange={(e) => setEditingGame({ ...editingGame, title: e.target.value })}
-                        />
-                        <input
-                          className="games-input"
-                          placeholder="Notes"
-                          value={editingGame.notes}
-                          onChange={(e) => setEditingGame({ ...editingGame, notes: e.target.value })}
-                        />
-                      </div>
-                    ) : (
-                      <>
-                        <div className="library-row-title">{g.title || `${g.white_username} vs ${g.black_username}`}</div>
-                        <div className="library-row-meta">
-                          #{g.id} · {new Date(g.started_at).toLocaleString()} · {g.result}
-                          {g.winner_username ? ` · won by ${g.winner_username}` : ""}
-                        </div>
-                        {g.notes && <div className="library-row-meta">{g.notes}</div>}
-                      </>
-                    )}
-                  </div>
-                  <div className="btn-row" style={{ margin: 0 }}>
-                    {editingGame && editingGame.id === g.id ? (
-                      <>
-                        <button className="btn primary" onClick={saveEditedGame}>Save</button>
-                        <button className="btn" onClick={() => setEditingGame(null)}>Cancel</button>
-                      </>
-                    ) : (
-                      <>
-                        <button className="btn primary" onClick={() => viewSavedGame(g.id)}>View</button>
-                        <button className="btn" onClick={() => exportSavedGame(g.id)}>Export JSON</button>
-                        <button className="btn" onClick={() => setEditingGame({ id: g.id, title: g.title || "", notes: g.notes || "" })}>Edit</button>
-                        <button className="btn" onClick={() => deleteSavedGame(g.id)}>Delete</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {gameExportText && (
-              <>
-                <div className="section-label">chessGames.json entry</div>
-                <textarea className="export-area" readOnly value={gameExportText} />
-              </>
-            )}
-            <div className="btn-row">
-              <button className="btn" onClick={fetchGames}>Refresh</button>
-              <button className="btn" onClick={() => setGamesOpen(false)}>Close</button>
+              <div className="btn-row">
+                <button className="btn" onClick={fetchGames}>Refresh</button>
+                <button className="btn" onClick={() => setGamesOpen(false)}>Close</button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </ThemeProvider>
   );
 }
 
