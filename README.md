@@ -3,7 +3,7 @@
 A vintage, parchment-styled interactive chess scoresheet, analysis board, and playback engine built with **React** and **chess.js**. Includes an integrated **~1400 ELO Minimax AI Opponent**, independent movable/resizable floating workspace windows, mobile touch responsiveness, visual move trajectory fading, real-time checkmate detection, persistent dark/light theme switching, and game recording/exporting capabilities.
 
 * **🌓 Dynamic Dark / Light Mode Toggle:** Seamlessly switches the entire workspace—including floating windows, the 2D chessboard squares—between the classic warm parchment palette and a deep charcoal dark mode. Built with Material UI's `ThemeProvider` and React Context, with user preferences automatically persisted in `localStorage`.
----
+----
 
 ## ✨ Features
 

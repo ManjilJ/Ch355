@@ -9,7 +9,7 @@ import { useTheme } from "./ThemeContext";
 import { createTheme } from "@mui/material";
 import { ThemeProvider } from '@mui/material';
 import ThemeToggleButton from "./ThemeToggleButton";
-/* ------------------------------------------------------------------------ */
+/* ----------------------------------------------------------------------- */
 /* Board model                                                             */
 /* ---------------------------------------------------------------------- */
 
