@@ -1702,17 +1702,6 @@ export default function ChessLedger() {
   function handlePauseResume() {
     setRunning((r) => !r);
   }
-  function handleStop() {
-    setRunning(false);
-    loopCountRef.current = 0;
-    setPlyIndex(0);
-  }
-  function handleResetBoard() {
-    setRunning(false);
-    setPlyIndex(0);
-    setSelected(null);
-    setFlash(null);
-  }
 
   function undo() {
     setPlyIndex((prev) => Math.max(0, prev - 1));
@@ -1986,7 +1975,7 @@ export default function ChessLedger() {
           --ink: ${xmode === 'dark' ? '#f0e6d2' : '#2a2724'};
           --ink-soft: ${xmode === 'dark' ? '#a89f91' : '#6b6459'};
           --walnut: ${xmode === 'dark' ? '#9c8469' : '#6b5842'};
-          --walnut-dark: ${xmode === 'dark' ? '#383127' : '#4a3b2a'};
+          --walnut-dark: ${xmode === 'dark' ? '#7b623e' : '#4a3b2a'};
           --light-sq: ${xmode === 'dark' ? '#8a7b5d' : '#ae9e79'};
           --dark-sq: ${xmode === 'dark' ? '#4e3f2d' : '#7c6448'};
           --oxblood: ${xmode === 'dark' ? '#b84d4d' : '#7a2e2e'};
@@ -3401,11 +3390,12 @@ export default function ChessLedger() {
 
                 <div className="section-label">Playback</div>
                 <div className="btn-row">
-                  <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
+                  <label title="Start from the beginning of current Id">
+                    <button className="btn" onClick={handleRun} disabled={plies.length === 0}>▶ Run</button>
+                  </label>
                   <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
-                  <button className="btn" onClick={handleStop} disabled={plies.length === 0}>■ Stop</button>
-                  <button className="btn" onClick={handleResetBoard} disabled={plies.length === 0}>⟲ Reset</button>
-                </div>
+
+                </div> 
 
                 <div className="btn-row">
                   <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>

@@ -55,7 +55,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **📖 Move-by-Move Record:** Automatically records moves in classical notation (e.g. `e2-e4`, `e4xd5`, `O-O`).
 * **✍️ Move Annotations:** Enable **Focus Inputs** in the scoresheet window header to type custom notes on any move, with featured annotations displayed in the sticky top banner.
 * **🎞️ Automated Playback Engine:**
-  * **▶ Run / ⏸ Pause / ■ Stop / ⟲ Reset**
+  * **▶ Run / ⏸ Pause **
   * **Infinite Loop mode** & **Blink animation**
   * **Adjustable Pause Interval** (1234 ms – 60000 ms; double-click label/input to double the value)
   * **⏱️ Inline Countdown Timer:** When *Show countdown* is active during playback, the remaining seconds (`⏱ Xs`) appear right alongside the top captured-pieces rail above the board for easy visibility on both desktop and mobile.
