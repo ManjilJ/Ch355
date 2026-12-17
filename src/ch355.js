@@ -506,6 +506,7 @@ export default function ChessLedger() {
   const [isThinking, setIsThinking] = useState(false);
   const lastMoveTimeRef = useRef(0);
   const [autoNext, setAutoNext] = useState(false);
+  const [secondLastIndicate, setSecondLastIndicate] = useState(false);
   const autoNextRef = useRef(false);
   const libraryRef = useRef(library);
   const activeGameRef = useRef(activeGame);
@@ -539,6 +540,18 @@ export default function ChessLedger() {
   );
 
   const epTarget = useMemo(() => enPassantTarget(plies, plyIndex), [plies, plyIndex]);
+
+  // 2nd-last (runner-up) move: visible faintly alongside the active red/green last move
+  const prevPly = useMemo(() => {
+    if (!flash || !blink || plyIndex < 2) return null;
+    const p = plies[plyIndex - 2];
+    if (!p) return null;
+    return {
+      fromSquares: [p.from, p.rookFrom].filter(Boolean),
+      toSquares: [p.to, p.rookTo, p.epSquare].filter(Boolean),
+    };
+  }, [flash, blink, plies, plyIndex]);
+
   const rows = useMemo(() => buildRows(plies, annotations), [plies, annotations]);
   const currentMoveNo = plyIndex > 0 ? Math.ceil(plyIndex / 2) : null;
   const currentAdAnnot = currentMoveNo ? annotations[currentMoveNo]?.adAnnot : null;
@@ -1519,8 +1532,7 @@ export default function ChessLedger() {
     setAnnotations({});
     setCustomStrtPos("");
     setCustomStartColor("w");
-  }
-  /* --------------------------- position setup ---------------------------- */
+  }  /* --------------------------- position setup ---------------------------- */
 
   function handlePauseForDoubleClick(e) {
     if (e) {
@@ -2123,6 +2135,12 @@ export default function ChessLedger() {
         .board-square.flash-from { animation: slowFadeFrom 1500ms ease-out forwards; }
         .board-square.flash-to { animation: slowFadeTo 3500ms ease-out forwards; }
         .board-square.flash { animation: flashPulse ${FLASH_MS}ms ease; }
+        .board-square.prev-from {
+          box-shadow: inset 0 0 0 999px rgba(223, 14, 14, 0.03), inset 0 6px 3px 3px rgba(223, 14, 14, 0.1);
+        }
+        .board-square.prev-to {
+          box-shadow: inset 0 0 0 11px rgba(64, 162, 22, 0.05), inset 0 5px 1px 1px rgba(33, 130, 16, 0.23);
+        }
 
         .floating-thinking-badge {
           position: fixed;
@@ -2988,6 +3006,8 @@ export default function ChessLedger() {
                           const isFrom = flash && flash.fromSquares?.includes(sq);
                           const isTo = flash && flash.toSquares?.includes(sq);
                           const isPath = flash && flash.pathSquares?.includes(sq);
+                          const isPrevFrom = !isFrom && !isTo && !isPath && prevPly && prevPly.fromSquares?.includes(sq);
+                          const isPrevTo = !isFrom && !isTo && !isPath && prevPly && prevPly.toSquares?.includes(sq);
                           const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
                           const isCheckedKing =
                             piece &&
@@ -3003,7 +3023,7 @@ export default function ChessLedger() {
                           return (
                             <div
                               key={sq + (isFrom || isTo || isPath ? flash.id : "")}
-                              className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
+                              className={`board-square ${light ? "light" : "dark"} ${selected === sq ? "selected" : ""} ${isFrom ? "flash-from" : ""} ${isTo ? "flash-to" : ""} ${isPath ? "flash-path" : ""} ${(secondLastIndicate && isPrevFrom) ? "prev-from" : ""} ${(secondLastIndicate && isPrevTo) ? "prev-to" : ""} ${isCheckedKing ? "king-in-check" : ""}`}
                               onClick={() => pickSquare(sq)}
                               onDragOver={(e) => e.preventDefault()}
                               onDrop={() => onDrop(sq)}
@@ -3322,6 +3342,10 @@ export default function ChessLedger() {
                     Auto-Next/Prev
                   </label>
                   <span>pause: {pauseForActive}ms</span>
+                  <label title="Ticked when 2nd last move of opponent is to be shown as top red & green thin bars">
+                    <input type="checkbox" checked={secondLastIndicate} onChange={(e) => setSecondLastIndicate(e.target.checked)} disabled={mode !== "library"} />
+                    2nd-Last Move Indicators
+                  </label>
                 </div>
 
                 <div className="section-label">Game meta</div>

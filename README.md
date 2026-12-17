@@ -59,6 +59,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
   * **Infinite Loop mode** & **Blink animation**
   * **Adjustable Pause Interval** (1234 ms – 60000 ms; double-click label/input to double the value)
   * **⏱️ Inline Countdown Timer:** When *Show countdown* is active during playback, the remaining seconds (`⏱ Xs`) appear right alongside the top captured-pieces rail above the board for easy visibility on both desktop and mobile.
+  * **➖ 2nd-Last Move Indicators:** When *2nd-Last Move Indicators* is ticked during playback, the second-to-last move of the opponent is highlighted with red and green thin bars at the top of the board.
   * **⏸️ Closure Pause:** When auto-run (or a loop) reaches the final recorded move — checkmate, resignation, or wherever the game record ends — playback holds on that position for a few extra seconds before looping back to move 0 or stopping, rather than snapping through it at the normal per-move pace.
   * **Auto-Next/Prev** 🔁 — with Loop enabled, automatically advances through the library by Id when a game finishes, then reverses direction at the last Id and steps back down, bouncing indefinitely.
   * **📜 Per-Row Note Auto-Scroll:** During Run, once a move-pair finishes and play advances into the next pair's White move, that finished pair's own typed note (in the scoresheet's *Annot* column) auto-scrolls to reveal any text that overflowed its box — no manual scrolling needed to catch a long note before it's out of view.
