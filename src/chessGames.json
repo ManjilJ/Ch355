@@ -11040,5 +11040,493 @@
         "RtfAnnot": ""
       }
     ]
+  },
+  {
+    "chsGm": {
+      "Id": 39,
+      "GName": "Elizabeth Harmon vs. Vasily Borgov - Moscow 1968, The Queen's Gambit - Queen's Gambit Accepted",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": ""
+    },
+    "moves": [
+      {
+        "Id": 39,
+        "MoveNo": "1",
+        "Wh": "d2-d4",
+        "Bl": "d7-d5",
+        "Annot": "Beth Harmon opens with the queen's pawn, deviating from her customary 1. e4 in the climactic game of her life. Borgov responds classically with d5, establishing an immediate foothold in the center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "2",
+        "Wh": "c2-c4",
+        "Bl": "d5xc4",
+        "Annot": "White offers the thematic Queen's Gambit to undermine Black's center. Borgov accepts the challenge, surrendering the center to fight for queenside piece counterplay.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "3",
+        "Wh": "e2-e4",
+        "Bl": "b8-c6",
+        "Annot": "Harmon immediately seizes total central control by pushing the e-pawn. Borgov develops his queen's knight toward the center, pressuring d4 and preparing e5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "4",
+        "Wh": "c1-e3",
+        "Bl": "g8-f6",
+        "Annot": "White develops the bishop to reinforce the d4-stronghold. Black brings out his king's knight to attack White's advanced e4-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "5",
+        "Wh": "b1-c3",
+        "Bl": "e7-e5",
+        "Annot": "White defends e4 with natural knight development. Borgov strikes back in the center with e5, challenging White's spatial superiority.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "6",
+        "Wh": "d4-d5",
+        "Bl": "c6-e7",
+        "Annot": "White pushes past in the center, gaining space and evicting the c6-knight. Black redirects the horseman toward g6 to prepare future kingside maneuvering.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "7",
+        "Wh": "f1xc4",
+        "Bl": "e7-g6",
+        "Annot": "Harmon regains the gambit pawn with an active bishop. Borgov completes the knight transfer to g6, eyeing the f4-outpost.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "8",
+        "Wh": "f2-f3",
+        "Bl": "f8-d6",
+        "Annot": "White shores up e4 and blunts any potential knight jumps to g4. Black develops the dark-squared bishop to d6, staking claim to an active diagonal.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "9",
+        "Wh": "d1-d2",
+        "Bl": "c8-d7",
+        "Annot": "White forms a queen-and-bishop battery, preparing queenside castling. Borgov brings out his light-squared bishop, connecting his queenside forces.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "10",
+        "Wh": "g1-e2",
+        "Bl": "a7-a6",
+        "Annot": "White develops the king's knight to e2, clearing the path for kingside castling since f3 is occupied by the pawn. Borgov prepares queenside expansion with a6, denying White's pieces the b5-square.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "11",
+        "Wh": "c4-b3",
+        "Bl": "b7-b5",
+        "Annot": "White anticipates Black's queenside thrust by tucking the bishop to b3. Borgov pushes b5, aggressively claiming territory on the flank.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "12",
+        "Wh": "a2-a4",
+        "Bl": "O-O",
+        "Annot": "Harmon strikes at Black's pawn chain to pry open the a-file. Borgov ignores the flank tension and ushers his king into castle safety.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "13",
+        "Wh": "O-O",
+        "Bl": "d8-e7",
+        "Annot": "White castles kingside, securing the monarch before central operations begin. Black centralizes the queen on e7, connecting the rooks.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "14",
+        "Wh": "a1-c1",
+        "Bl": "f6-h5",
+        "Annot": "White swings a rook to the semi-open c-file. Borgov maneuvers the knight to h5, setting his sights firmly on the f4-outpost.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "15",
+        "Wh": "g2-g3",
+        "Bl": "h7-h6",
+        "Annot": "Harmon covers the critical f4-square with g3 to restrict Black's knights. Black plays a quiet prophylactic pawn nudge to keep White's minor pieces off g5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "16",
+        "Wh": "b3-c2",
+        "Bl": "a8-b8",
+        "Annot": "White repositions the bishop to c2, aiming along the aggressive c2-h7 diagonal toward Black's king. Borgov shifts his rook to the b-file, anticipating the opening of queenside lines.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "17",
+        "Wh": "a4xb5",
+        "Bl": "a6xb5",
+        "Annot": "White liquidates the queenside tension to open the a-file. Black recaptures toward the center, keeping his queenside pawn chain mobile.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "18",
+        "Wh": "c1-a1",
+        "Bl": "b8-a8",
+        "Annot": "Harmon seizes the open a-file with her rook. Borgov immediately challenges the file by returning his rook to a8.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "19",
+        "Wh": "c2-d3",
+        "Bl": "d6-b4",
+        "Annot": "White attacks the loose b5-pawn with the bishop. Borgov pins White's knight to the queen, neutralizing the pressure on b5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "20",
+        "Wh": "a1xa8",
+        "Bl": "f8xa8",
+        "Annot": "White trades rooks along the a-file to relieve pressure. Black recaptures with the f8-rook, maintaining command of the open file.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "21",
+        "Wh": "d2-c2",
+        "Bl": "b4-c5",
+        "Annot": "Harmon repositions the queen to unpin the c3-knight. Borgov challenges White's dark-squared bishop, aiming to trade off White's key central defender.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "22",
+        "Wh": "c3-d1",
+        "Bl": "c5-d6",
+        "Annot": "White defends the bishop with the knight, refusing to yield the diagonal. Borgov retreats the bishop to d6, maintaining firm command over the central dark squares.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "23",
+        "Wh": "d1-f2",
+        "Bl": "h5-f4",
+        "Annot": "White brings the knight toward the kingside to bolster defense. Borgov unleashes an aggressive knight outpost on f4, probing White's king position.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "24",
+        "Wh": "f1-c1",
+        "Bl": "e7-g5",
+        "Annot": "White aligns the heavy artillery along the c-file. Black swings the queen to g5, creating dangerous tactical alignments against White's king.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "25",
+        "Wh": "g1-h1",
+        "Bl": "g5-h5",
+        "Annot": "Harmon steps the king into the corner to break the pin along the g-file. Borgov shifts the queen to h5, targeting the f3-pawn with menacing pressure.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "26",
+        "Wh": "e2-g1",
+        "Bl": "f4xd3",
+        "Annot": "White retreats the knight from e2 to g1 to reinforce the f3-point and guard the king. Black eliminates the d3-bishop, removing White's key defensive piece.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "27",
+        "Wh": "f2xd3",
+        "Bl": "f7-f5",
+        "Annot": "White recaptures on d3 with the f2-knight to maintain central harmony. Borgov strikes aggressively on the kingside with f5, threatening to blow open White's center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "28",
+        "Wh": "d3-c5",
+        "Bl": "d7-c8",
+        "Annot": "Harmon plants her knight on the dominant c5-outpost, directly attacking Black's d7-bishop. Borgov retreats the bishop to c8 to keep the piece protected.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "29",
+        "Wh": "c1-f1",
+        "Bl": "g6-e7",
+        "Annot": "White reinforces the f-file with the rook. Black reroutes the knight toward e7 to contest White's center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "30",
+        "Wh": "c2-d3",
+        "Bl": "f5xe4",
+        "Annot": "White centralizes the queen to pressure the queenside. Black liquidates on e4 to open lines for his heavy pieces.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "31",
+        "Wh": "f3xe4",
+        "Bl": "h5-g6",
+        "Annot": "Harmon recaptures toward the center, opening the f-file for her rook. Borgov shifts the queen to g6, maintaining lateral pressure.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "32",
+        "Wh": "h1-g2",
+        "Bl": "g8-h7",
+        "Annot": "White steps the king to g2 to safeguard the back rank. Borgov tucks his king onto the safe h7-square, escaping potential f-file crossfire before beginning a knight regrouping.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "33",
+        "Wh": "g1-f3",
+        "Bl": "e7-g8",
+        "Annot": "Harmon activates her dormant knight to f3, preparing an aggressive transfer toward the h4 and f5 outposts. Borgov redirects his knight toward f6 to challenge White's central grip.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "34",
+        "Wh": "f3-h4",
+        "Bl": "g6-g4",
+        "Annot": "White attacks the queen with the knight, gaining valuable time. Black steps the queen to g4 to maintain active counterplay.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "35",
+        "Wh": "h4-f5",
+        "Bl": "g8-f6",
+        "Annot": "Harmon embeds her knight on the dominant f5-outpost. Borgov develops the knight to f6, targeting White's e4-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "36",
+        "Wh": "h2-h3",
+        "Bl": "g4-g6",
+        "Annot": "White evicts the queen with h3. Borgov retreats the queen to g6, sealing his move for the historic overnight adjournment.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "37",
+        "Wh": "c5-e6",
+        "Bl": "a8-a4",
+        "Annot": "Harmon unveils her adjourned masterstroke by jumping the c5-knight into e6. Borgov declines the knight and activates his rook to a4, applying counter-pressure against e4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "38",
+        "Wh": "b2-b3",
+        "Bl": "a4xe4",
+        "Annot": "White pushes b3 to kick the aggressive rook. Borgov sacrifices the exchange on e4, attempting to shatter White's central foundation.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "39",
+        "Wh": "f5xd6",
+        "Bl": "c8xe6",
+        "Annot": "White's f5-knight captures on d6, eliminating the bishop and shattering Black's structure. Borgov captures the advanced e6-knight with his remaining bishop.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "40",
+        "Wh": "d5xe6",
+        "Bl": "c7xd6",
+        "Annot": "White recaptures, establishing a powerful passed pawn on e6. Black captures on d6, striving to maintain material balance.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "41",
+        "Wh": "e6-e7",
+        "Bl": "d6-d5",
+        "Annot": "Harmon advances the passed pawn to e7, only one square away from queening. Borgov pushes d5, hoping to generate central counterplay.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "42",
+        "Wh": "e3-c5",
+        "Bl": "g6-e8",
+        "Annot": "White positions the bishop to secure the promotion square on e8. Borgov retreats the queen to e8, blockading the dangerous passed pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "43",
+        "Wh": "d3-f3",
+        "Bl": "e8-c6",
+        "Annot": "Harmon lines up the queen on f3, eyeing f6 and preparing heavy piece infiltration. Borgov shifts the queen to c6 to pin White's bishop against the king.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "44",
+        "Wh": "b3-b4",
+        "Bl": "c6-e8",
+        "Annot": "White solidifies the c5-bishop with b4. Borgov retreats his queen to e8 and offers a draw, glancing bewildered at the ceiling as Beth stares upward into her private, visualized board.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "45",
+        "Wh": "f3-f5+",
+        "Bl": "h7-h8",
+        "Annot": "Harmon delivers a piercing diagonal check to drive Black's king into the corner. Borgov is forced to step to h8.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "46",
+        "Wh": "f5xf6",
+        "Bl": "g7xf6",
+        "Annot": "Guided by the phantom pieces sliding across the ceiling, Harmon uncorks an immortal queen sacrifice on f6. Borgov is forced to accept, leaving his monarch completely defenseless.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "47",
+        "Wh": "f1xf6",
+        "Bl": "e8-h5",
+        "Annot": "White recaptures with the rook, threatening unstoppable mating nets. Borgov rushes the queen to h5, seeking desperate checks.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "48",
+        "Wh": "f6-f8+",
+        "Bl": "h8-g7",
+        "Annot": "Harmon drives the rook deep with check. Borgov steps the king to g7, running directly into promotion tactics.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "49",
+        "Wh": "e7-e8=Q",
+        "Bl": "e4-e2+",
+        "Annot": "Harmon crowns a new queen on e8 with decisive effect. Borgov fires off a desperate counter-check with Re2+.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "50",
+        "Wh": "g2-f1",
+        "Bl": "h5xh3+",
+        "Annot": "White steps the king to f1, calmly evading all mating traps. Black captures on h3 with check, exhausting his final resources.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "51",
+        "Wh": "f1xe2",
+        "Bl": "h3-g2+",
+        "Annot": "Harmon captures the checking rook, cementing an insurmountable material advantage. Borgov checks on g2 with the queen.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "52",
+        "Wh": "f8-f2",
+        "Bl": "g2-e4+",
+        "Annot": "White blocks the check with the rook. Borgov delivers his final spite check on e4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 39,
+        "MoveNo": "53",
+        "Wh": "e2-d2",
+        "Bl": "",
+        "Annot": "Harmon steps the king to d2, where Black has no safe checks remaining. Vasily Borgov graciously stopped the clock, conceded defeat, and handed Beth his king: It is your game.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
   }
 ]
