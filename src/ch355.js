@@ -2019,19 +2019,12 @@ export default function ChessLedger() {
         }
 
         .entity-drag-bar {
+          position: relative;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          background: linear-gradient(
-            90deg,
-            var(--paper-dim) 0%,
-            var(--paper-dim) 33.33%,
-            rgba(176, 141, 87, 0.28) 33.33%,
-            rgba(176, 141, 87, 0.28) 66.66%,
-            var(--paper-dim) 66.66%,
-            var(--paper-dim) 100%
-          );
+          background: var(--paper-dim);
           border-bottom: 1px solid var(--walnut);
           padding: 6px 10px;
           font-size: 11px;
@@ -2042,6 +2035,23 @@ export default function ChessLedger() {
           flex-shrink: 0;
           touch-action: none;
         }
+        .entity-drag-bar::before {
+          content: "";
+          position: absolute;
+          left: 33.33%;
+          width: 33.33%;
+          top: 0px;
+          bottom: 0px;
+          background: linear-gradient(
+            90deg,
+            rgba(132, 110, 78, 0.08) 0%,
+            rgba(123, 98, 61, 0.34) 50%,
+            rgba(132, 110, 78, 0.08) 100%
+          );
+          border-radius: 7px;
+          pointer-events: none;
+        }
+
         .entity-drag-bar:active {
           cursor: grabbing;
           background: var(--gold);
@@ -3331,7 +3341,7 @@ export default function ChessLedger() {
                     Auto-Next/Prev
                   </label>
                   <span>pause: {pauseForActive}ms</span>
-                  <label title="Ticked when 2nd last move of opponent is to be shown as top red & green thin bars">
+                  <label title="Ticked when current mover's opponent's last move is to be shown as top red & green thin bars">
                     <input type="checkbox" checked={secondLastIndicate} onChange={(e) => setSecondLastIndicate(e.target.checked)} disabled={mode !== "library"} />
                     2nd-Last Move Indicators
                   </label>
