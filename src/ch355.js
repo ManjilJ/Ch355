@@ -542,13 +542,18 @@ export default function ChessLedger() {
   const epTarget = useMemo(() => enPassantTarget(plies, plyIndex), [plies, plyIndex]);
 
   // 2nd-last (runner-up) move: visible faintly alongside the active red/green last move
+  // 2nd-last (runner-up) move: visible faintly alongside the active red/green last move
   const prevPly = useMemo(() => {
     if (!flash || !blink || plyIndex < 2) return null;
     const p = plies[plyIndex - 2];
     if (!p) return null;
+    const captureSq = p.isEnPassant ? p.epSquare : (p.captured ? p.to : null);
     return {
       fromSquares: [p.from, p.rookFrom].filter(Boolean),
       toSquares: [p.to, p.rookTo, p.epSquare].filter(Boolean),
+      captureGhost: p.captured && captureSq
+        ? { sq: captureSq, type: p.captured.type, color: p.captured.color }
+        : null,
     };
   }, [flash, blink, plies, plyIndex]);
 
@@ -2337,6 +2342,28 @@ export default function ChessLedger() {
           background: rgba(239, 231, 216, 0.94);
           border-color: var(--oxblood);
         }
+        .prev-capture-inset {
+          position: absolute;
+          bottom: 2px;
+          left: 2px;
+          width: 15px;
+          height: 15px;
+          border-radius: 999px;
+          background: rgba(42, 39, 36, 0.45);
+          border: 1px solid rgba(33, 130, 16, 0.45);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+          line-height: 1;
+          opacity: 0.65;
+          pointer-events: none;
+          z-index: 6;
+        }
+        .prev-capture-inset.for-black {
+          background: rgba(239, 231, 216, 0.55);
+          border-color: rgba(122, 46, 46, 0.45);
+        }
 
         @keyframes insetPopIn {
           0% { opacity: 0; transform: scale(0.5); }
@@ -3007,6 +3034,8 @@ export default function ChessLedger() {
                           const isPath = flash && flash.pathSquares?.includes(sq);
                           const isPrevFrom = !isFrom && !isTo && !isPath && prevPly && prevPly.fromSquares?.includes(sq);
                           const isPrevTo = !isFrom && !isTo && !isPath && prevPly && prevPly.toSquares?.includes(sq);
+const showPrevCapture = secondLastIndicate && prevPly?.captureGhost?.sq === sq && flash?.captureGhost?.sq !== sq;
+
                           const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
                           const isCheckedKing =
                             piece &&
@@ -3055,6 +3084,16 @@ export default function ChessLedger() {
                                   </span>
                                 </div>
                               )}
+{showPrevCapture && (
+  <div
+    className={`prev-capture-inset ${prevPly.captureGhost.color === "b" ? "for-black" : ""}`}
+    title={`2nd-last Captured ${prevPly.captureGhost.color === "w" ? "White" : "Black"} ${prevPly.captureGhost.type.toUpperCase()}`}
+  >
+    <span className={prevPly.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+      {GLYPH[prevPly.captureGhost.color][prevPly.captureGhost.type]}
+    </span>
+  </div>
+)}
                               {flash?.captureGhost?.sq === sq && (
                                 <>
                                   <div className="capture-ghost">
