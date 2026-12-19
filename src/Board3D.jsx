@@ -38,7 +38,7 @@ const PIECE_SCALE = { k: 1, q: 0.87, b: 0.7, n: 0.67, r: 0.6, p: 0.53 };
 // dragged pixels correspond to one world unit of lift.
 const BOARD_SPAN = 8 * SQUARE_SIZE; // full board width/depth
 const MAX_LIFT = BOARD_SPAN * 0.25; // clamp vertical drag to 25% of board span, up or down
-const LIFT_PIXELS_PER_UNIT = 120;   // drag sensitivity — higher = slower/finer movement
+const LIFT_PIXELS_PER_UNIT = 120; // drag sensitivity — higher = slower/finer movement
 
 // Preload all 12 up front so the first render of a full board doesn't
 // pop pieces in one by one as each mesh finishes loading.
@@ -357,6 +357,63 @@ function Piece({ piece, position, tilted, onClick, onDrop }) {
   );
 }
 
+function CameraRig({
+  resetTrigger,
+  liftRef,
+  boardGroupRef,
+  onDoubleTapForward,
+}) {
+  const controlsRef = useRef();
+  const { camera, gl } = useThree();
+  const lastTapRef = useRef(0);
+
+  const resetCamera = React.useCallback(() => {
+    const mobile = window.innerWidth < 768;
+    camera.position.set(0, mobile ? 10.5 : 8, mobile ? 8.5 : 6);
+    if (controlsRef.current) {
+      controlsRef.current.target.set(0, 0, 0);
+      controlsRef.current.update();
+    }
+    liftRef.current = 0;
+    if (boardGroupRef.current) boardGroupRef.current.position.y = 0;
+  }, [camera, liftRef, boardGroupRef]);
+
+  useEffect(() => {
+    if (!resetTrigger) return;
+    resetCamera();
+  }, [resetTrigger, resetCamera]);
+
+  useEffect(() => {
+    const dom = gl.domElement;
+    const handleTouchEnd = (e) => {
+      if (e.touches && e.touches.length > 0) return;
+      const now = Date.now();
+      if (now - lastTapRef.current < 300) {
+        if(e.cancelable) e.preventDefault();
+        // resetCamera();
+        // onDoubleTapReset?.();
+        onDoubleTapForward?.();
+        lastTapRef.current = 0;
+      } else {
+        lastTapRef.current = now;
+      }
+    };
+    dom.addEventListener("touchend", handleTouchEnd, { passive: true });
+    return () => dom.removeEventListener("touchend", handleTouchEnd);
+  }, [gl, onDoubleTapForward]);
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      enablePan={false}
+      minPolarAngle={0.3}
+      maxPolarAngle={Math.PI / 2.3}
+      minDistance={4}
+      maxDistance={16}
+    />
+  );
+}
+
 export default function Board3D({
   board,
   FILES,
@@ -367,6 +424,8 @@ export default function Board3D({
   pickSquare,
   onDrop,
   fileIdx,
+  resetTrigger,
+  onDoubleTapForward,
 }) {
   // Looks up the piece that just vacated a given square (departure ghost),
   // if any — same lookup the 2D board already does per-square.
@@ -397,7 +456,8 @@ export default function Board3D({
       -MAX_LIFT,
       Math.min(MAX_LIFT, liftRef.current + deltaPx / LIFT_PIXELS_PER_UNIT),
     );
-    if (boardGroupRef.current) boardGroupRef.current.position.y = liftRef.current;
+    if (boardGroupRef.current)
+      boardGroupRef.current.position.y = liftRef.current;
   }
 
   return (
@@ -413,12 +473,18 @@ export default function Board3D({
     >
       <ambientLight intensity={0.9} />
       <directionalLight position={[5, 10, 5]} intensity={1.6} castShadow />
-      <OrbitControls
+      {/* <OrbitControls
         enablePan={false}
         minPolarAngle={0.3}
         maxPolarAngle={Math.PI / 2.3}
         minDistance={4}
         maxDistance={14}
+      /> */}
+      <CameraRig
+        resetTrigger={resetTrigger}
+        liftRef={liftRef}
+        boardGroupRef={boardGroupRef}
+        onDoubleTapForward={onDoubleTapForward}
       />
       <RightDragLift onDelta={handleLiftDelta} />
       <Suspense fallback={null}>

@@ -30,6 +30,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **🤴 Checkmated King:** The losing King's piece visibly topples over (90°) the moment checkmate is delivered.
 * **🔃 Flip Board:** View the board from either side — flips which color sits at the bottom without affecting game state, move history, or any other feature.
 * **🔍 Scalable Scoresheet (`+` / `-`):** Independently scale the move numbers, moves, and annotation text inside the scoresheet header with dedicated `+` / `-` buttons (70%–180%) for optimal readability alongside the window-level zoom.
+* **👆 Double-Click / Double-Tap Board to Step Forward (`+1 Ply`):** Double-clicking (desktop) or double-tapping (mobile) anywhere on either the 2D or 3D board advances playback by one ply—mirroring the `Right Arrow` key without needing to reach for the **Forward** button.
 
 ---
 
@@ -58,7 +59,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
   * **▶ Run / ⏸ Pause **
   * **Infinite Loop mode** & **Blink animation**
   * **Adjustable Pause Interval** (1234 ms – 60000 ms; double-click label/input to double the value)
-  * **⏱️ Inline Countdown Timer:** When *Show countdown* is active during playback, the remaining seconds (`⏱ Xs`) appear right alongside the top captured-pieces rail above the board for easy visibility on both desktop and mobile.
+  * **⏱️ Inline Countdown Timer (`+10s` on click, `60s` cap):** When *Show countdown* is active during playback, the remaining seconds (`⏱ Xs`) appear right alongside the top captured-pieces rail above the board; clicking the timer adds `+10 seconds` to the current move's pause timer, capped at a maximum of **60 seconds**.
   * **➖ 2nd-Last Move Indicators:** When *2nd-Last Move Indicators* is ticked during playback, the last move of the current mover's opponent is highlighted with red and green thin bars at the top of the board. Also, if it happened to be a capture at the 2nd last move, a capture inset badge is displayed, a compact, high-contrast miniature icon of the captured piece in the bottom-left corner of the then captured piece square (however if the same square happens to be the current move's captured piece square it is not tracked, and therefore not displayed). Note: Current move is already the last move!
   * **⏸️ Closure Pause:** When auto-run (or a loop) reaches the final recorded move — checkmate, resignation, or wherever the game record ends — playback holds on that position for a few extra seconds before looping back to move 0 or stopping, rather than snapping through it at the normal per-move pace.
   * **Auto-Next/Prev** 🔁 — with Loop enabled, automatically advances through the library by Id when a game finishes, then reverses direction at the last Id and steps back down, bouncing indefinitely.
@@ -179,6 +180,7 @@ Toggle **🟫 2D Board / 🧊 3D Board** to switch the board into an interactive
 * **🖱️ Orbit Camera:** Click-and-drag to rotate around the board, scroll to
   zoom, right-click & up/down drag to move board up & down. Movement is still click-to-move (piece, then destination square) —
   drag-and-drop isn't supported in 3D mode, and the 2D board window `+` / `-` zoom controls are disabled while 3D view is active.
+    Double-clicking (desktop) or double-tapping (mobile) on the 3D board also steps one ply forward.
 * **🪵 Real 3D Pieces:** A full Staunton-style set in light and dark wood,
   correctly scaled and oriented per piece type.
 * **✨ Effects, reimagined in 3D:** The departure ghost, capture ghost, and

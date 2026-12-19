@@ -4295,7 +4295,7 @@
         "MoveNo": "7",
         "Wh": "c1-d2",
         "Bl": "a5xe5",
-        "Annot": "White parries the check with useful development, setting up tactical masked batteries along the d-file. Black snatches the pawn, creating an apparent double pin against White's knight.",
+        "Annot": "White parries the check with tempo, vacating c1 for queenside castling while setting up a discovered attack against Black's queen. Black captures on e5, pinning White's knight against the king along the open e-file.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -4322,7 +4322,7 @@
         "MoveNo": "10",
         "Wh": "d2-g5+",
         "Bl": "d8-c7",
-        "Annot": "A devastating double check from bishop and rook that paralyzes Black, as neither checking piece can be intercepted or captured. The black king flees desperately to his only available flight square.",
+        "Annot": "A devastating double check from bishop and rook leaves Black defenseless, as neither checking piece can be intercepted or captured. Tartakower chooses to flee to c7, though stepping to e8 would simply allow 11.Rd8 mate.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11524,6 +11524,305 @@
         "Wh": "e2-d2",
         "Bl": "",
         "Annot": "Harmon steps the king to d2, where Black has no safe checks remaining. Vasily Borgov graciously stopped the clock, conceded defeat, and handed Beth his king: It is your game.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
+  },
+  {
+    "chsGm": {
+      "Id": 40,
+      "GName": "Carlos Torre Repetto vs. Paul Saladin Leonhardt - Baden-Baden 1925 - Nimzo-Indian Defense/Classical Variation",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": ""
+    },
+    "moves": [
+      {
+        "Id": 40,
+        "MoveNo": "1",
+        "Wh": "d2-d4",
+        "Bl": "g8-f6",
+        "Annot": "White stakes an immediate claim in the center and frees diagonals for two pieces. Black develops the king's knight, controlling e4 and preventing White from establishing an uncontested two-pawn center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "2",
+        "Wh": "c2-c4",
+        "Bl": "e7-e6",
+        "Annot": "White claims queenside space and prepares natural knight development to c3. Black reinforces the center and opens a pathway to develop the dark-squared bishop.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "3",
+        "Wh": "b1-c3",
+        "Bl": "f8-b4",
+        "Annot": "White develops the queen's knight to fight for control of e4. Black pins the knight with the Nimzo-Indian Defense, immediately neutralizing White's central ambitions.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "4",
+        "Wh": "d1-c2",
+        "Bl": "d7-d5",
+        "Annot": "Torre chooses the Classical Variation, preparing to recapture on c3 with the queen to avoid doubled pawns. Leonhardt strikes directly at the center to dispute White's spatial control.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "5",
+        "Wh": "a2-a3",
+        "Bl": "b4xc3+",
+        "Annot": "White strikes at the bishop with a3, immediately putting the question to the pinned piece. Black captures on c3 with check, willingly surrendering the bishop pair to prepare a swift knight invasion on e4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "6",
+        "Wh": "c2xc3",
+        "Bl": "f6-e4",
+        "Annot": "White recaptures with the queen, keeping his pawn structure completely intact. Black centralizes the knight with an attack on the queen.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "7",
+        "Wh": "c3-c2",
+        "Bl": "e8-g8",
+        "Annot": "The queen retreats to c2 to escape the attack, keeping pressure along the c-file and eyeing the e4-knight along the diagonal. Black ushers his king into castle safety before pursuing further operations.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "8",
+        "Wh": "e2-e3",
+        "Bl": "b8-d7",
+        "Annot": "White opens a pathway for his light-squared bishop while cementing the d4-stronghold. Black develops the queen's knight toward the center without obstructing the c-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "9",
+        "Wh": "f1-d3",
+        "Bl": "f7-f5",
+        "Annot": "White develops the bishop with an immediate attack on the centralized e4-knight. Black establishes a Stonewall outpost with f5, firmly anchoring the horseman.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "10",
+        "Wh": "f2-f3",
+        "Bl": "e4-f6",
+        "Annot": "White evicts the entrenched knight by challenging the e4-square. Black retreats the knight to f6, maintaining central vigilance.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "11",
+        "Wh": "c4xd5",
+        "Bl": "f6xd5",
+        "Annot": "White liquidates in the center to weaken Black's pawn support. Black recaptures with the knight, keeping an active piece centralized.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "12",
+        "Wh": "g1-e2",
+        "Bl": "c7-c6",
+        "Annot": "White develops the knight to e2, clearing the path for castling while preparing the central e4-break. Black reinforces the d5-knight with c6, solidifying his central stronghold.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "13",
+        "Wh": "O-O",
+        "Bl": "g7-g6",
+        "Annot": "White completes kingside castling, bringing the king into safety and preparing central breaks. Black reinforces the f5-pawn, but creates subtle dark-square weaknesses around his king.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "14",
+        "Wh": "e3-e4",
+        "Bl": "d5-f6",
+        "Annot": "Torre unleashes the thematic e4-break, seizing space and attacking Black's centralized knight. Black retreats the knight to f6 to maintain pressure on e4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "15",
+        "Wh": "d3-c4",
+        "Bl": "d7-b6",
+        "Annot": "White targets the pinned e6-pawn with his bishop along the a2-g8 diagonal. Black counterattacks the bishop by hopping the knight to b6.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "16",
+        "Wh": "c4-a2",
+        "Bl": "g8-g7",
+        "Annot": "White retreats the bishop to a2, preserving the deadly diagonal pin on the e6-pawn. Leonhardt steps the king to g7 to break the pin and free his e-pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "17",
+        "Wh": "c1-f4",
+        "Bl": "h7-h6",
+        "Annot": "White deploys the dark-squared bishop to an aggressive diagonal, taking aim at e5. Black plays h6 to restrain White's minor pieces from invading g5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "18",
+        "Wh": "a1-d1",
+        "Bl": "d8-e7",
+        "Annot": "White centralizes his remaining rook onto the d-file to exert heavy pressure down the center. Black brings the queen to e7 to connect the rooks and defend the center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "19",
+        "Wh": "e2-g3",
+        "Bl": "f8-d8",
+        "Annot": "White transfers the knight to g3, increasing the pressure against Black's f5-pawn. Black mobilizes the rook to the open d-file to contest central control.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "20",
+        "Wh": "f1-e1",
+        "Bl": "e7-f8",
+        "Annot": "White aligns his second rook along the central e-file, preparing devastating tactical breakthroughs. Black prudently retreats the queen to f8 to escape the x-ray alignment of White's rook.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "21",
+        "Wh": "e4xf5",
+        "Bl": "e6xf5",
+        "Annot": "White opens the central e-file by capturing on f5. Black recaptures with the e-pawn, leaving the e-file entirely in White's command.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "22",
+        "Wh": "c2-c1",
+        "Bl": "g6-g5",
+        "Annot": "White repositions the queen to c1, setting up a lethal battery against Black's h6-pawn. Black desperately pushes g5 to block the bishop, but fatally weakens his king's pawn shelter.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "23",
+        "Wh": "f4xg5",
+        "Bl": "h6xg5",
+        "Annot": "Torre detonates the kingside with a brilliant bishop sacrifice to strip Black's monarch of all cover. Black must accept the sacrifice, leaving his king completely defenseless.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "24",
+        "Wh": "c1xg5+",
+        "Bl": "g7-h8",
+        "Annot": "White recaptures with check, penetrating deeply with the queen. The black king is driven into the corner at h8.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "25",
+        "Wh": "g5-h4+",
+        "Bl": "h8-g7",
+        "Annot": "White delivers an accurate check along the fourth rank to force Black's king forward. Black steps the king to g7, having no safe shelter.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "26",
+        "Wh": "g3-h5+",
+        "Bl": "g7-g6",
+        "Annot": "White introduces the knight into the assault with check. Black marches the king to g6, walking into an inescapable mating net.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "27",
+        "Wh": "h5-f4+",
+        "Bl": "g6-g7",
+        "Annot": "White checks again with the knight, driving the black monarch back to g7. Black retreats to g7, completely paralyzed by White's attacking tandem.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "28",
+        "Wh": "h4-g5+",
+        "Bl": "g7-h7",
+        "Annot": "White tightens the mating net with another queen check. Black steps the king to h7, the only legal flight square.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "29",
+        "Wh": "e1-e7+",
+        "Bl": "f8xe7",
+        "Annot": "Torre uncorks a stunning rook deflection sacrifice with check. Black is forced to capture on e7 with the queen, fatally abandoning the defense of the h6-square and clearing the way for a forced mate.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "30",
+        "Wh": "g5-g6+",
+        "Bl": "h7-h8",
+        "Annot": "White checks on g6, cutting off all escape routes. Black retreats to h8, trapped in the corner.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "31",
+        "Wh": "g6-h6+",
+        "Bl": "e7-h7",
+        "Annot": "White delivers a decisive check on h6. Black must interpose the queen on h7 to delay the end.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "32",
+        "Wh": "f4-g6#",
+        "Bl": "",
+        "Annot": "Torre crowns an immortal masterpiece with a picture-perfect knight mate. The black king is trapped in the corner, denied escape by White's queen and the long-range bishop on a2.",
         "AdAnnot": "",
         "RtfAnnot": ""
       }

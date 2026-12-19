@@ -514,6 +514,9 @@ export default function ChessLedger() {
   const pauseForRef = useRef(gameMeta.pauseFor);
   const loadedDefaultPauseForRef = useRef(DEFAULT_PAUSE_MS);
   const [docked, setDocked] = useState(true);
+  const bonusMsRef = useRef(0);
+  const [reset3DTrigger, setReset3DTrigger] = useState(0);
+  const lastBoardTapRef = useRef(0);
 
   useEffect(() => { pliesRef.current = plies; }, [plies]);
   useEffect(() => { plyIndexRef.current = plyIndex; }, [plyIndex]);
@@ -534,6 +537,12 @@ export default function ChessLedger() {
     [plies, plyIndex, activeStrtPos, activeStartColor]
   );
 
+  function handleBoardDoubleTap(e) {
+    if (is3D || plies.length === 0) return;
+    if (e && e.cancelable) e.preventDefault();
+    forward();
+  }
+
   const activeInitialFEN = useMemo(
     () => boardToFEN(initialBoard(activeStrtPos), activeStartColor),
     [activeStrtPos, activeStartColor]
@@ -541,7 +550,6 @@ export default function ChessLedger() {
 
   const epTarget = useMemo(() => enPassantTarget(plies, plyIndex), [plies, plyIndex]);
 
-  // 2nd-last (runner-up) move: visible faintly alongside the active red/green last move
   // 2nd-last (runner-up) move: visible faintly alongside the active red/green last move
   const prevPly = useMemo(() => {
     if (!flash || !blink || plyIndex < 2) return null;
@@ -750,6 +758,14 @@ export default function ChessLedger() {
   }
 
   function resetFloatingWindows() {
+    // Force mobile browser to snap out of stuck pinch-zoom without reloading
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) {
+      const orig = vp.getAttribute("content") || "width=device-width, initial-scale=1";
+      vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1");
+      setTimeout(() => vp.setAttribute("content", orig), 150);
+    }
+
     const mobile = window.innerWidth < 768;
     const w = Math.max(300, window.innerWidth - 16);
     const bH = Math.round(window.innerHeight * 0.64);
@@ -763,6 +779,7 @@ export default function ChessLedger() {
     setPanelScale(1);
     setSheetScale(1);
   }
+
   useEffect(() => { pauseForRef.current = gameMeta.pauseFor; }, [gameMeta.pauseFor]);
 
   const animMapRef = useRef(new Map());
@@ -1057,6 +1074,10 @@ export default function ChessLedger() {
     setMsRemaining(remaining);
     const id = setInterval(() => {
       remaining -= stepMs;
+      if (bonusMsRef.current > 0) {
+        remaining = Math.min(60000, remaining + bonusMsRef.current);
+        bonusMsRef.current = 0;
+      }
       if (remaining <= 0) {
         const atFinalPosition =
           pliesRef.current.length > 0 &&
@@ -1715,6 +1736,9 @@ export default function ChessLedger() {
   }
 
   function forward() {
+    const now = Date.now();
+    if (now - lastMoveTimeRef.current < 250) return;
+    lastMoveTimeRef.current = now;
     setPlyIndex((prev) => Math.min(plies.length, prev + 1));
     setSelected(null);
   }
@@ -1955,7 +1979,7 @@ export default function ChessLedger() {
 
   const topClockColor = boardFlipped ? "w" : "b";
   const bottomClockColor = boardFlipped ? "b" : "w";
-  const { xmode } = useTheme(); 
+  const { xmode } = useTheme();
 
   const theme = useMemo(
     () =>
@@ -3001,14 +3025,31 @@ export default function ChessLedger() {
                     ))}
                   </div>
                   {showCountdown && running && (
-                    <span className="countdown" style={{ flexShrink: 0, textAlign: "right" }}>
+                    <span
+                      className="countdown"
+                      style={{ flexShrink: 0, textAlign: "right", cursor: "pointer", userSelect: "none" }}
+                      title="Click to add +10 seconds (max 60s)"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const current = Math.max(0, msRemaining);
+                        const added = Math.max(0, Math.min(10000, 60000 - current));
+                        if (added > 0) {
+                          bonusMsRef.current = Math.min(60000, bonusMsRef.current + added);
+                          setMsRemaining(current + added);
+                        }
+                      }}
+                    >
                       ⏱ {countdownSeconds}s
                     </span>
+
                   )}
                 </div>
-
-
-                <div className="board-wrap">
+                <div className="board-wrap"
+                  onDoubleClick={() => {
+                    if (is3D && plies.length > 0) forward();
+                  }}
+                >
                   {is3D ? (
                     <Board3D
                       board={board}
@@ -3020,9 +3061,12 @@ export default function ChessLedger() {
                       pickSquare={pickSquare}
                       onDrop={onDrop}
                       fileIdx={fileIdx}
+                      onDoubleTapForward={forward}
                     />
                   ) : (
-                    <div className="board-grid">
+                    <div className="board-grid"
+                      onDoubleClick={handleBoardDoubleTap}
+                    >
                       {displayRanks.map((r) =>
                         displayFiles.map((f, fi) => {
                           const sq = f + r;
@@ -3034,7 +3078,7 @@ export default function ChessLedger() {
                           const isPath = flash && flash.pathSquares?.includes(sq);
                           const isPrevFrom = !isFrom && !isTo && !isPath && prevPly && prevPly.fromSquares?.includes(sq);
                           const isPrevTo = !isFrom && !isTo && !isPath && prevPly && prevPly.toSquares?.includes(sq);
-const showPrevCapture = secondLastIndicate && prevPly?.captureGhost?.sq === sq && flash?.captureGhost?.sq !== sq;
+                          const showPrevCapture = secondLastIndicate && prevPly?.captureGhost?.sq === sq && flash?.captureGhost?.sq !== sq;
 
                           const ghost = !piece && flash && flash.ghosts?.find((g) => g.sq === sq);
                           const isCheckedKing =
@@ -3084,16 +3128,16 @@ const showPrevCapture = secondLastIndicate && prevPly?.captureGhost?.sq === sq &
                                   </span>
                                 </div>
                               )}
-{showPrevCapture && (
-  <div
-    className={`prev-capture-inset ${prevPly.captureGhost.color === "b" ? "for-black" : ""}`}
-    title={`2nd-last Captured ${prevPly.captureGhost.color === "w" ? "White" : "Black"} ${prevPly.captureGhost.type.toUpperCase()}`}
-  >
-    <span className={prevPly.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
-      {GLYPH[prevPly.captureGhost.color][prevPly.captureGhost.type]}
-    </span>
-  </div>
-)}
+                              {showPrevCapture && (
+                                <div
+                                  className={`prev-capture-inset ${prevPly.captureGhost.color === "b" ? "for-black" : ""}`}
+                                  title={`2nd-last Captured ${prevPly.captureGhost.color === "w" ? "White" : "Black"} ${prevPly.captureGhost.type.toUpperCase()}`}
+                                >
+                                  <span className={prevPly.captureGhost.color === "w" ? "white-piece" : "black-piece"}>
+                                    {GLYPH[prevPly.captureGhost.color][prevPly.captureGhost.type]}
+                                  </span>
+                                </div>
+                              )}
                               {flash?.captureGhost?.sq === sq && (
                                 <>
                                   <div className="capture-ghost">
@@ -3444,7 +3488,7 @@ const showPrevCapture = secondLastIndicate && prevPly?.captureGhost?.sq === sq &
                   </label>
                   <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
 
-                </div> 
+                </div>
 
                 <div className="btn-row">
                   <button className="btn" onClick={undo} disabled={atStart}>◂ Back</button>
