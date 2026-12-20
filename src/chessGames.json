@@ -2479,7 +2479,7 @@
       "GName": "Giuoco Piano / Steinitz's Immortal Game - Wilhelm Steinitz vs. Curt von Bardeleben, Hastings (1895)",
       "PauseFor": 3333,
       "StrtPos": "",
-      "Remind": ""
+      "Remind": "Official game ended at move 25 when von Bardeleben abandoned the game; Steinitz then demonstrated a forced mate in 10 to the spectators."
     },
     "moves": [
       {
@@ -2531,7 +2531,7 @@
         "Id": 11,
         "MoveNo": "6",
         "Wh": "c3xd4",
-        "Bl": "c5-b4",
+        "Bl": "c5-b4+",
         "Annot": "Recapturing establishes White's ideal pawn center with pawns occupying both e4 and d4. Black delivers an active check, fighting for time to develop and preparing a counter-strike against White's center.",
         "AdAnnot": "",
         "RtfAnnot": ""
@@ -2559,7 +2559,7 @@
         "MoveNo": "9",
         "Wh": "e1-g1",
         "Bl": "c8-e6",
-        "Annot": "White whisks his king to safety and mobilizes the king's rook for central combat. Black reinforces his pinned knight and prepares to complete his development on the kingside.",
+        "Annot": "White whisks his king to safety and readies his rooks for central action. Black reinforces his strongly placed knight on d5 against White's central pressure.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -2568,7 +2568,7 @@
         "MoveNo": "10",
         "Wh": "c1-g5",
         "Bl": "b4-e7",
-        "Annot": "An energetic pin on Black's defensive knight that increases pressure on the kingside. Black unpins comfortably, interposing the bishop to neutralize White's light-squared pressure.",
+        "Annot": "An incisive stroke: White's dark-squared bishop develops with an attack on Black's unprotected queen. Black retreats his bishop to e7 to block the threat, simultaneously paving the way for kingside castling where the bishop can serve as a defensive shield for the monarch.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -2595,7 +2595,7 @@
         "MoveNo": "13",
         "Wh": "g5xe7",
         "Bl": "c6xe7",
-        "Annot": "Removing Black's last bishop to permanently strip Black of the bishop pair. Black recaptures with the knight, though this leaves the piece pinned against the king on the open e-file.",
+        "Annot": "Removing Black's last bishop. Black recaptures with the knight, though this leaves the piece stranded on the open e-file directly in front of the uncastled king.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -2604,7 +2604,7 @@
         "MoveNo": "14",
         "Wh": "f1-e1",
         "Bl": "f7-f6",
-        "Annot": "Seizing the open e-file with tempo by exploiting the pin on Black's centralized knight. Black reinforces the knight and blunts the e-file pressure, but weakens the a2-g8 diagonal.",
+        "Annot": "Seizing the open e-file with tempo, White pins the stranded knight directly against Black's king. Black cannot defend the knight with a pawn, so he plays 14... f7-f6 to deny White's knight the dangerous e5 and g5 outposts, though this critically weakens the a2-g8 diagonal.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -2622,7 +2622,7 @@
         "MoveNo": "16",
         "Wh": "a1-c1",
         "Bl": "c7-c6",
-        "Annot": "The other rook enters the fray with vigor, exerting indirect pressure down the semi-open c-file. Black solidifies the d5-pawn and blunts the c-file, yet his king remains fatally stalled in the center.",
+        "Annot": "The other rook enters the fray with vigor, exerting indirect pressure down the semi-open c-file. Black blunts the c-file and controls the d5-square, yet his king remains fatally stalled in the center.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -2658,23 +2658,23 @@
         "MoveNo": "20",
         "Wh": "e2-g4",
         "Bl": "g7-g6",
-        "Annot": "A multi-purpose queen sortie that threatens mate on g7 while keeping an eye on Black's king. Black is forced into another pawn weakness to defend the mate, critically compromising his dark squares.",
+        "Annot": "A diabolical queen maneuver. White threatens an immediately decisive discovered check with 21. Ng5+, winning Black's undefended queen on d7. Black plays 20... g7-g6 to prevent any queen invasion on g7, but critically loosens the dark squares around his king.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
       {
         "Id": 11,
         "MoveNo": "21",
-        "Wh": "e6-g5",
+        "Wh": "e6-g5+",
         "Bl": "f7-e8",
-        "Annot": "A thunderous discovered check that forces Black's king back onto the perilous e-file. Black retreats to e8, hoping his king can weather the storm behind the knight.",
+        "Annot": "A thunderous discovered check! The knight attacks the king on f7 while White's queen unmasks an assault on Black's queen on d7. Black cannot capture the insolent knight with 21... fxg5 because 22. Qxd7 wins the queen outright. Black's king has no choice but to retreat to e8, walking back into the fatal e-file line of fire.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
       {
         "Id": 11,
         "MoveNo": "22",
-        "Wh": "e1-e7",
+        "Wh": "e1-e7+",
         "Bl": "e8-f8",
         "Annot": "One of the most famous tactical moves in chess history, offering the rook while keeping Black completely paralyzed. Black cannot accept the sacrifice without suffering instant catastrophe, so the king flees to f8.",
         "AdAnnot": "",
@@ -2683,16 +2683,16 @@
       {
         "Id": 11,
         "MoveNo": "23",
-        "Wh": "e7-f7",
+        "Wh": "e7-f7+",
         "Bl": "f8-g8",
-        "Annot": "The uncatchable rook pursues the doomed monarch, exploiting the weakness of the back rank. Black is driven into the corner, as taking the rook allows an immediate, devastating queen check.",
+        "Annot": "The uncatchable rook pursues the doomed monarch along the seventh rank. Black is driven into the corner, as taking the rook allows an immediate, devastating queen check.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
       {
         "Id": 11,
         "MoveNo": "24",
-        "Wh": "f7-g7",
+        "Wh": "f7-g7+",
         "Bl": "g8-h8",
         "Annot": "The brilliant rook dance continues, relentlessly checking the king while remaining utterly immune from capture. Black steps onto h8, stepping into the final, inescapable mating web.",
         "AdAnnot": "",
@@ -2702,26 +2702,8 @@
         "Id": 11,
         "MoveNo": "25",
         "Wh": "g7-h7+",
-        "Bl": "h8-g8",
-        "Annot": "The definitive blow that strips away the last pawn shielding Black's king and announces an unstoppable mate. Recognizing that mate in ten is inevitable, von Bardeleben abandoned the game.",
-        "AdAnnot": "",
-        "RtfAnnot": ""
-      },
-      {
-        "Id": 11,
-        "MoveNo": "26",
-        "Wh": "h7-g7+",
-        "Bl": "g8-f8",
-        "Annot": "Naturally white continues the check, forcing the black king to f8. Black's king is now completely trapped and cannot escape the relentless checks.",
-        "AdAnnot": "",
-        "RtfAnnot": ""
-      },
-      {
-        "Id": 11,
-        "MoveNo": "27",
-        "Wh": "g5-h7",
         "Bl": "",
-        "Annot": "Then the knight checks the king with only few options. Black's king is now completely trapped and cannot escape the relentless checks.",
+        "Annot": "The definitive blow that strips away the last pawn shielding Black's king. Recognizing that mate in ten is unstoppable (25...Kg8 26.Rg7+ Kh8 27.Qh4+! Kxg7 28.Qh7+ etc.), von Bardeleben abandoned the game and lost on time.",
         "AdAnnot": "",
         "RtfAnnot": ""
       }
