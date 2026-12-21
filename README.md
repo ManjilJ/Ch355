@@ -12,7 +12,10 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **🔍 Independent Window Scaling (`+` / `-`):** Each floating window has its own `+` / `-` zoom controls (50%–200%) in its title bar—allowing you to scale the 2D board and the controls/scoresheet window independently, plus a one-click **Reset** button to restore default positions, sizes, and zoom levels. *(Board window `+` / `-` zoom applies to 2D view only and is disabled in 3D mode.)*
 * **📱 Responsive Mobile Layout:** Automatically stacks the **Board & Captures** window (at 70% default zoom across the top ~2/3 of the screen) above the **Meta, Navigation & Scoresheet** window on phones, with responsive modals and touch-friendly drag/resize handles.
 * **🔒 Focus Inputs Toggle:** Located in the *Meta, Navigation & Scoresheet* drag bar. When **checked**, playback and move navigation automatically scroll the scoresheet to the active ply and allow editing move annotations; when **unchecked** (default), focus and arrow-key navigation stay locked to the board without auto-scrolling or triggering mobile keyboards on ply changes.
-
+* **🔎 Overall App Zoom (`App-` / `App+`):** Adjusts the entire workspace UI scale (50%–160%) in 10% steps for quick visual fitting across screens—scales the app container only, with no effect on gameplay or native browser zoom (`Ctrl +/-`).
+* **💾 Save Config & Restore UI (Workspace Persistence):**
+  * **Save Config** stores a single snapshot of your workspace—including floating window positions and sizes, `App` and `2D` window scales, `3D` scrollwheel camera zoom/orbit/lift, inner scroll positions, `Annot %`, `Focus Inputs`, `2D/3D` mode, theme, playback toggles (*Loop*, *Blink*, *Show countdown*, *Auto-Next/Prev*, *2nd-Last Move Indicators*, *Auto-Scroll*), `PauseFor` interval, and the currently loaded library game ID & ply—showing a brief `✓ Config saved` confirmation.
+  * **Restore UI** (also applied automatically on initial page load when a saved config exists) restores the entire interface, board view, and active game position back to that saved state.
 ---
 
 ### 🎨 Visuals & Aesthetics

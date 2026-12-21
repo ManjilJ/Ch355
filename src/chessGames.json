@@ -11050,15 +11050,15 @@
         "AdAnnot": "",
         "RtfAnnot": ""
       },
-      {
-        "Id": 39,
-        "MoveNo": "3",
-        "Wh": "e2-e4",
-        "Bl": "b8-c6",
-        "Annot": "Harmon immediately seizes total central control by pushing the e-pawn. Borgov develops his queen's knight toward the center, pressuring d4 and preparing e5.",
-        "AdAnnot": "",
-        "RtfAnnot": ""
-      },
+  {
+    "Id": 39,
+    "MoveNo": "3",
+    "Wh": "e2-e4",
+    "Bl": "b8-c6",
+    "Annot": "Harmon stakes an ambitious claim to the center with her e-pawn. Borgov develops his knight actively, immediately applying counter-pressure against d4.",
+    "AdAnnot": "",
+    "RtfAnnot": ""
+  },
       {
         "Id": 39,
         "MoveNo": "4",
@@ -11154,7 +11154,7 @@
         "MoveNo": "14",
         "Wh": "a1-c1",
         "Bl": "f6-h5",
-        "Annot": "White swings a rook to the semi-open c-file. Borgov maneuvers the knight to h5, setting his sights firmly on the f4-outpost.",
+        "Annot": "White mobilizes her rook behind the c-file to control queenside squares. Borgov maneuvers the knight to h5, setting his sights firmly on the f4-outpost.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11253,7 +11253,7 @@
         "MoveNo": "25",
         "Wh": "g1-h1",
         "Bl": "g5-h5",
-        "Annot": "Harmon steps the king into the corner to break the pin along the g-file. Borgov shifts the queen to h5, targeting the f3-pawn with menacing pressure.",
+        "Annot": "Harmon prudently steps her king to the corner to evade tactical pressure against the kingside. Borgov shifts the queen to h5, targeting the f3-pawn with menacing pressure.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11262,7 +11262,7 @@
         "MoveNo": "26",
         "Wh": "e2-g1",
         "Bl": "f4xd3",
-        "Annot": "White retreats the knight from e2 to g1 to reinforce the f3-point and guard the king. Black eliminates the d3-bishop, removing White's key defensive piece.",
+        "Annot": "White retreats the knight from e2 to g1 to reinforce the f3-point and guard the king. Black eliminates the d3-bishop, trading down minor pieces to clear the center.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11406,7 +11406,7 @@
         "MoveNo": "42",
         "Wh": "e3-c5",
         "Bl": "g6-e8",
-        "Annot": "White positions the bishop to secure the promotion square on e8. Borgov retreats the queen to e8, blockading the dangerous passed pawn.",
+        "Annot": "Gazing calmly up at the ceiling, Harmon visualizes the complete winning continuation without drugs and finds 42. Bc5! to guard the promotion square. Borgov retreats the queen to e8, blockading the dangerous passed pawn.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11415,7 +11415,7 @@
         "MoveNo": "43",
         "Wh": "d3-f3",
         "Bl": "e8-c6",
-        "Annot": "Harmon lines up the queen on f3, eyeing f6 and preparing heavy piece infiltration. Borgov shifts the queen to c6 to pin White's bishop against the king.",
+        "Annot": "Harmon lines up the queen on f3, exerting fierce pressure against f6. Borgov shifts his queen to c6 to directly attack the c5-bishop while bolstering the f6-knight.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11424,7 +11424,7 @@
         "MoveNo": "44",
         "Wh": "b3-b4",
         "Bl": "c6-e8",
-        "Annot": "White solidifies the c5-bishop with b4. Borgov retreats his queen to e8 and offers a draw, glancing bewildered at the ceiling as Beth stares upward into her private, visualized board.",
+        "Annot": "White solidifies the c5-bishop with b4. Borgov retreats his queen to e8 and offers a draw, glancing bewildered at the ceiling as Beth quietly declines with stare upward into her private, visualized board.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11525,7 +11525,7 @@
         "MoveNo": "1",
         "Wh": "d2-d4",
         "Bl": "g8-f6",
-        "Annot": "White stakes an immediate claim in the center and frees diagonals for two pieces. Black develops the king's knight, controlling e4 and preventing White from establishing an uncontested two-pawn center.",
+        "Annot": "White stakes an immediate claim in the center and frees diagonal for dark square bishop. Black develops the king's knight, controlling e4 and preventing White from establishing an uncontested two-pawn center.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },
@@ -11678,7 +11678,7 @@
         "MoveNo": "18",
         "Wh": "a1-d1",
         "Bl": "d8-e7",
-        "Annot": "White centralizes his remaining rook onto the d-file to exert heavy pressure down the center. Black brings the queen to e7 to connect the rooks and defend the center.",
+        "Annot": "White centralizes his queenside rook onto the d-file to exert heavy pressure down the center. Black brings the queen to e7 to eventually connect the rooks and defend the center.",
         "AdAnnot": "",
         "RtfAnnot": ""
       },

@@ -43,7 +43,16 @@ const FAST_FORWARD_MS = 250;
 const CHESS_BACKEND_URL = (
   process.env.REACT_APP_CHESS_BACKEND_URL || "http://localhost:8083"
 ).replace(/\/$/, "");
+const CONFIG_KEY = "ch355_ui_config";
 
+function readConfig() {
+  try {
+    const raw = localStorage.getItem(CONFIG_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
 function formatClock(ms) {
   const total = Math.max(0, Math.ceil((ms || 0) / 1000));
   const m = Math.floor(total / 60);
@@ -384,6 +393,12 @@ export default function ChessLedger() {
   const [annotations, setAnnotations] = useState({});
   const [dragSq, setDragSq] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [savedConfig, setSavedConfig] = useState(() => readConfig());
+  const [saveNotice, setSaveNotice] = useState("");
+  const [appScale, setAppScale] = useState(() => savedConfig?.appScale ?? 1);
+  const camera3DRef = useRef(savedConfig?.camera3D ?? null);
+  const [restoreCamera3D, setRestoreCamera3D] = useState(() => savedConfig?.camera3D ?? null);
+  const [restoreCameraTick, setRestoreCameraTick] = useState(0);
 
   // Separate zoom/scale states:
   // 1) boardScale: scales the Board floating window
@@ -396,23 +411,7 @@ export default function ChessLedger() {
   const initBoardH = typeof window !== "undefined" ? Math.round(window.innerHeight * 0.64) : 720;
   const initPanelH = typeof window !== "undefined" ? Math.max(220, window.innerHeight - initBoardH - 24) : 760;
 
-  const [boardScale, setBoardScale] = useState(() => (isMobileInit ? 0.7 : 1));
-  const [panelScale, setPanelScale] = useState(1);
-  const [sheetScale, setSheetScale] = useState(1);
 
-  const [boardFocus, setBoardFocus] = useState(false);
-  const [boardPos, setBoardPos] = useState(() =>
-    isMobileInit ? { x: 8, y: 8 } : { x: 20, y: 20 }
-  );
-  const [panelPos, setPanelPos] = useState(() =>
-    isMobileInit ? { x: 8, y: initBoardH + 14 } : { x: 520, y: 20 }
-  );
-  const [boardSize, setBoardSize] = useState(() =>
-    isMobileInit ? { w: initW, h: initBoardH } : { w: 486, h: 720 }
-  );
-  const [panelSize, setPanelSize] = useState(() =>
-    isMobileInit ? { w: initW, h: initPanelH } : { w: 540, h: 760 }
-  );
   const [activeFloat, setActiveFloat] = useState("board");
   const windowActionRef = useRef({
     action: null,
@@ -526,6 +525,30 @@ export default function ChessLedger() {
   useEffect(() => { autoNextRef.current = autoNext; }, [autoNext]);
   useEffect(() => { libraryRef.current = library; }, [library]);
   useEffect(() => { activeGameRef.current = activeGame; }, [activeGame]);
+  const themeCtx = useTheme();
+  const xmode = themeCtx?.xmode || "light";
+
+
+  const [boardScale, setBoardScale] = useState(() => savedConfig?.boardScale ?? (isMobileInit ? 0.7 : 1));
+  const [panelScale, setPanelScale] = useState(() => savedConfig?.panelScale ?? 1);
+  const [sheetScale, setSheetScale] = useState(() => savedConfig?.sheetScale ?? 1);
+
+  const [boardFocus, setBoardFocus] = useState(() => savedConfig?.boardFocus ?? false);
+  const [boardPos, setBoardPos] = useState(() =>
+    savedConfig?.boardPos ?? (isMobileInit ? { x: 8, y: 8 } : { x: 20, y: 20 })
+  );
+  const [panelPos, setPanelPos] = useState(() =>
+    savedConfig?.panelPos ?? (isMobileInit ? { x: 8, y: initBoardH + 14 } : { x: 520, y: 20 })
+  );
+  const [boardSize, setBoardSize] = useState(() =>
+    savedConfig?.boardSize ?? (isMobileInit ? { w: initW, h: initBoardH } : { w: 486, h: 720 })
+  );
+  const [panelSize, setPanelSize] = useState(() =>
+    savedConfig?.panelSize ?? (isMobileInit ? { w: initW, h: initPanelH } : { w: 540, h: 760 })
+  );
+
+  const boardBodyRef = useRef(null);
+  const panelBodyRef = useRef(null);
 
   const scoresheetGridCols = `${Math.round(42 * sheetScale)}px ${Math.round(76 * sheetScale)}px ${Math.round(76 * sheetScale)}px 1fr`;
 
@@ -1979,7 +2002,7 @@ export default function ChessLedger() {
 
   const topClockColor = boardFlipped ? "w" : "b";
   const bottomClockColor = boardFlipped ? "b" : "w";
-  const { xmode } = useTheme();
+  // const { xmode } = useTheme();
 
   const theme = useMemo(
     () =>
@@ -1991,9 +2014,151 @@ export default function ChessLedger() {
     [xmode]
   );
 
+  function applyConfig(cfg, libSource = library) {
+    if (!cfg) return;
+    setRunning(false);
+
+    if (typeof cfg.appScale === "number") setAppScale(cfg.appScale);
+    if (cfg.boardPos) setBoardPos(cfg.boardPos);
+    if (cfg.panelPos) setPanelPos(cfg.panelPos);
+    if (cfg.boardSize) setBoardSize(cfg.boardSize);
+    if (cfg.panelSize) setPanelSize(cfg.panelSize);
+    if (typeof cfg.docked === "boolean") setDocked(cfg.docked);
+    if (typeof cfg.boardScale === "number") setBoardScale(cfg.boardScale);
+    if (typeof cfg.panelScale === "number") setPanelScale(cfg.panelScale);
+    if (typeof cfg.sheetScale === "number") setSheetScale(cfg.sheetScale);
+    if (cfg.camera3D) {
+      camera3DRef.current = cfg.camera3D;
+      setRestoreCamera3D(cfg.camera3D);
+      setRestoreCameraTick((t) => t + 1);
+    }
+    if (typeof cfg.loop === "boolean") setLoop(cfg.loop);
+    if (typeof cfg.blink === "boolean") setBlink(cfg.blink);
+    if (typeof cfg.showCountdown === "boolean") setShowCountdown(cfg.showCountdown);
+    if (typeof cfg.autoNext === "boolean") setAutoNext(cfg.autoNext);
+    if (typeof cfg.secondLastIndicate === "boolean") setSecondLastIndicate(cfg.secondLastIndicate);
+    if (typeof cfg.autoScrollAnnot === "boolean") setAutoScrollAnnot(cfg.autoScrollAnnot);
+    if (typeof cfg.boardFocus === "boolean") setBoardFocus(cfg.boardFocus);
+    if (typeof cfg.boardFlipped === "boolean") setBoardFlipped(cfg.boardFlipped);
+    if (typeof cfg.is3D === "boolean") setIs3D(cfg.is3D);
+
+    if (cfg.xmode && cfg.xmode !== xmode && typeof themeCtx?.toggleTheme === "function") {
+      themeCtx.toggleTheme();
+    }
+
+    let mergedLib = libSource;
+    if (Array.isArray(cfg.customGames) && cfg.customGames.length > 0) {
+      const ids = new Set(libSource.map((g) => g.chsGm.Id));
+      const extra = cfg.customGames.filter((g) => g?.chsGm && !ids.has(g.chsGm.Id));
+      if (extra.length) {
+        mergedLib = [...libSource, ...extra];
+        setLibrary(mergedLib);
+      }
+    }
+
+    const pauseFor = Math.min(60000, Math.max(1234, Number(cfg.pauseFor) || DEFAULT_PAUSE_MS));
+    if (cfg.mode === "library" && cfg.loadedId != null) {
+      const found = mergedLib.find((g) => Number(g.chsGm.Id) === Number(cfg.loadedId));
+      if (found) {
+        const { plies: loadedPlies, annotations: loadedAnnot } = loadGameMoves(found.moves, found.chsGm.StrtPos);
+        setMode("library");
+        setActiveGame(found);
+        setPlies(loadedPlies);
+        setPlyIndex(Math.max(0, Math.min(loadedPlies.length, Number(cfg.lastPly) || 0)));
+        setSelected(null);
+        setPendingMove(null);
+        setFlash(null);
+        setAnnotations(loadedAnnot);
+        loadedDefaultPauseForRef.current = Math.min(60000, Math.max(1234, Number(found.chsGm.PauseFor) || 2222));
+        setGameMeta({ id: found.chsGm.Id, gName: found.chsGm.GName, pauseFor, remind: found.chsGm.Remind });
+      }
+    } else {
+      setGameMeta((prev) => ({ ...prev, pauseFor }));
+      if (typeof cfg.lastPly === "number") {
+        setPlyIndex((prev) => Math.max(0, Math.min(pliesRef.current.length, cfg.lastPly)));
+      }
+    }
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (boardBodyRef.current && cfg.boardScroll) {
+          boardBodyRef.current.scrollTop = cfg.boardScroll.top || 0;
+          boardBodyRef.current.scrollLeft = cfg.boardScroll.left || 0;
+        }
+        if (panelBodyRef.current && cfg.panelScroll) {
+          panelBodyRef.current.scrollTop = cfg.panelScroll.top || 0;
+          panelBodyRef.current.scrollLeft = cfg.panelScroll.left || 0;
+        }
+      });
+    });
+  }
+
+  function saveConfig() {
+    const seedIds = new Set(seedGames.map((g) => g.chsGm.Id));
+    const payload = {
+      appScale,
+      boardPos,
+      panelPos,
+      boardSize,
+      panelSize,
+      docked,
+      boardScale,
+      panelScale,
+      sheetScale,
+      camera3D: camera3DRef.current,
+      boardScroll: {
+        top: boardBodyRef.current?.scrollTop || 0,
+        left: boardBodyRef.current?.scrollLeft || 0,
+      },
+      panelScroll: {
+        top: panelBodyRef.current?.scrollTop || 0,
+        left: panelBodyRef.current?.scrollLeft || 0,
+      },
+      loop,
+      blink,
+      showCountdown,
+      autoNext,
+      secondLastIndicate,
+      pauseFor: gameMeta.pauseFor,
+      autoScrollAnnot,
+      is3D,
+      mode: mode === "library" ? "library" : "freeplay",
+      loadedId: mode === "library" && activeGame ? activeGame.chsGm.Id : null,
+      lastPly: plyIndex,
+      boardFocus,
+      boardFlipped,
+      xmode,
+      customGames: library.filter((g) => !seedIds.has(g.chsGm.Id)),
+    };
+    try {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(payload));
+      setSavedConfig(payload);
+      setSaveNotice("✓ Config saved");
+      setTimeout(() => setSaveNotice(""), 2000);
+    } catch (_) {
+      setSaveNotice("Save failed");
+      setTimeout(() => setSaveNotice(""), 2000);
+    }
+  }
+
+  function restoreUI() {
+    const cfg = readConfig();
+    if (!cfg) return;
+    setSavedConfig(cfg);
+    applyConfig(cfg);
+  }
+
+  const restoredOnceRef = useRef(false);
+  useEffect(() => {
+    if (restoredOnceRef.current) return;
+    restoredOnceRef.current = true;
+    const cfg = readConfig();
+    if (cfg) applyConfig(cfg, library);
+  }, []);
+
   return (
     <ThemeProvider theme={theme}>
-      <div className={`ledger-root ${xmode}`}>
+      <div className={`ledger-root ${xmode}`} style={{ zoom: appScale }}>
         <ThemeToggleButton />
         <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -3062,6 +3227,9 @@ export default function ChessLedger() {
                       onDrop={onDrop}
                       fileIdx={fileIdx}
                       onDoubleTapForward={forward}
+                      camera3DRef={camera3DRef}
+                      restoreCamera3D={restoreCamera3D}
+                      restoreCameraTick={restoreCameraTick}
                     />
                   ) : (
                     <div className="board-grid"
@@ -3488,6 +3656,21 @@ export default function ChessLedger() {
                   </label>
                   <button className="btn" onClick={handlePauseResume} disabled={plies.length === 0}>{running ? "⏸ Pause" : "⏵ Resume"}</button>
 
+                  <label title="Save the current window layout, board/3D zoom, playback toggles, loaded game, and ply settings">
+                    <button className="btn primary" onClick={saveConfig}>Save Config</button></label>
+                  {saveNotice && (
+                    <span style={{ fontSize: 11, color: "var(--felt)", fontWeight: 600 }}>
+                      {saveNotice}
+                    </span>
+                  )}
+                  <label title="Restore the last saved window layout, board/3D zoom, playback toggles, loaded game, and ply settings">
+                    <button className="btn" onClick={restoreUI} disabled={!savedConfig}>Restore UI</button></label>
+                  <label title="Overall app zoom out 10% per click (visual UI scale only; no effect on gameplay or native browser zoom).">
+                    <button className="btn small" onClick={() => setAppScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(2))))}>App -</button></label>
+                  <span style={{ fontSize: 11 }}>{Math.round(appScale * 100)}%</span>
+                  <label title="Overall app zoom in 10% per click (visual UI scale only; no effect on gameplay or native browser zoom).">
+
+                    <button className="btn small" onClick={() => setAppScale((s) => Math.min(1.6, Number((s + 0.1).toFixed(2))))}>App +</button></label>
                 </div>
 
                 <div className="btn-row">

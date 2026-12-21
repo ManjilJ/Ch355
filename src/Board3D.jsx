@@ -362,10 +362,23 @@ function CameraRig({
   liftRef,
   boardGroupRef,
   onDoubleTapForward,
+  camera3DRef,
+  restoreCamera3D,
+  restoreCameraTick,
 }) {
   const controlsRef = useRef();
   const { camera, gl } = useThree();
   const lastTapRef = useRef(0);
+
+  const syncCameraRef = React.useCallback(() => {
+    if (!camera3DRef) return;
+    const t = controlsRef.current?.target;
+    camera3DRef.current = {
+      position: [camera.position.x, camera.position.y, camera.position.z],
+      target: t ? [t.x, t.y, t.z] : [0, 0, 0],
+      lift: liftRef.current || 0,
+    };
+  }, [camera, camera3DRef, liftRef]);
 
   const resetCamera = React.useCallback(() => {
     const mobile = window.innerWidth < 768;
@@ -376,7 +389,8 @@ function CameraRig({
     }
     liftRef.current = 0;
     if (boardGroupRef.current) boardGroupRef.current.position.y = 0;
-  }, [camera, liftRef, boardGroupRef]);
+    syncCameraRef();
+  }, [camera, liftRef, boardGroupRef, syncCameraRef]);
 
   useEffect(() => {
     if (!resetTrigger) return;
@@ -384,14 +398,35 @@ function CameraRig({
   }, [resetTrigger, resetCamera]);
 
   useEffect(() => {
+    if (!restoreCamera3D?.position) {
+      syncCameraRef();
+      return;
+    }
+    const [px, py, pz] = restoreCamera3D.position;
+    camera.position.set(px, py, pz);
+    if (controlsRef.current) {
+      if (restoreCamera3D.target) {
+        const [tx, ty, tz] = restoreCamera3D.target;
+        controlsRef.current.target.set(tx, ty, tz);
+      }
+      controlsRef.current.update();
+    }
+    if (typeof restoreCamera3D.lift === "number") {
+      liftRef.current = restoreCamera3D.lift;
+      if (boardGroupRef.current) {
+        boardGroupRef.current.position.y = restoreCamera3D.lift;
+      }
+    }
+    syncCameraRef();
+  }, [restoreCamera3D, restoreCameraTick, camera, liftRef, boardGroupRef, syncCameraRef]);
+
+  useEffect(() => {
     const dom = gl.domElement;
     const handleTouchEnd = (e) => {
       if (e.touches && e.touches.length > 0) return;
       const now = Date.now();
       if (now - lastTapRef.current < 300) {
-        if(e.cancelable) e.preventDefault();
-        // resetCamera();
-        // onDoubleTapReset?.();
+        if (e.cancelable) e.preventDefault();
         onDoubleTapForward?.();
         lastTapRef.current = 0;
       } else {
@@ -405,6 +440,7 @@ function CameraRig({
   return (
     <OrbitControls
       ref={controlsRef}
+      onChange={syncCameraRef}
       enablePan={false}
       minPolarAngle={0.3}
       maxPolarAngle={Math.PI / 2.3}
@@ -426,6 +462,9 @@ export default function Board3D({
   fileIdx,
   resetTrigger,
   onDoubleTapForward,
+  camera3DRef ,
+  restoreCamera3D ,
+  restoreCameraTick ,
 }) {
   // Looks up the piece that just vacated a given square (departure ghost),
   // if any — same lookup the 2D board already does per-square.
@@ -458,8 +497,10 @@ export default function Board3D({
     );
     if (boardGroupRef.current)
       boardGroupRef.current.position.y = liftRef.current;
+    if (camera3DRef?.current) {
+      camera3DRef.current = { ...camera3DRef.current, lift: liftRef.current };
+    }
   }
-
   return (
     <Canvas
       shadows
@@ -473,22 +514,20 @@ export default function Board3D({
     >
       <ambientLight intensity={0.9} />
       <directionalLight position={[5, 10, 5]} intensity={1.6} castShadow />
-      {/* <OrbitControls
-        enablePan={false}
-        minPolarAngle={0.3}
-        maxPolarAngle={Math.PI / 2.3}
-        minDistance={4}
-        maxDistance={14}
-      /> */}
+
       <CameraRig
         resetTrigger={resetTrigger}
         liftRef={liftRef}
         boardGroupRef={boardGroupRef}
         onDoubleTapForward={onDoubleTapForward}
+        camera3DRef={camera3DRef}
+        restoreCamera3D={restoreCamera3D}
+        restoreCameraTick={restoreCameraTick}
       />
       <RightDragLift onDelta={handleLiftDelta} />
       <Suspense fallback={null}>
         <group ref={boardGroupRef}>
+          {" "}
           {flash?.moveArrow && (
             <MoveArrow
               key={"arrow-" + flash.id}
