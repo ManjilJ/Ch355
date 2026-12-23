@@ -11050,15 +11050,15 @@
         "AdAnnot": "",
         "RtfAnnot": ""
       },
-  {
-    "Id": 39,
-    "MoveNo": "3",
-    "Wh": "e2-e4",
-    "Bl": "b8-c6",
-    "Annot": "Harmon stakes an ambitious claim to the center with her e-pawn. Borgov develops his knight actively, immediately applying counter-pressure against d4.",
-    "AdAnnot": "",
-    "RtfAnnot": ""
-  },
+      {
+        "Id": 39,
+        "MoveNo": "3",
+        "Wh": "e2-e4",
+        "Bl": "b8-c6",
+        "Annot": "Harmon stakes an ambitious claim to the center with her e-pawn. Borgov develops his knight actively, immediately applying counter-pressure against d4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
       {
         "Id": 39,
         "MoveNo": "4",
@@ -11805,6 +11805,314 @@
         "Wh": "f4-g6#",
         "Bl": "",
         "Annot": "Torre crowns an immortal masterpiece with a picture-perfect knight mate. The black king is trapped in the corner, denied escape by White's queen and the long-range bishop on a2.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
+  },
+  {
+    "chsGm": {
+      "Id": 41,
+      "GName": "English Opening: Kramnik-Shirov Counterattack - Anish Giri vs. Viswanathan Anand, Altibox Norway Chess (2017)",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": "Round 4, Stavanger. Giri dismantles Anand's setup with a dominant bishop pair and a decisive kingside pawn storm."
+    },
+    "moves": [
+      {
+        "Id": 41,
+        "MoveNo": "1",
+        "Wh": "c2-c4",
+        "Bl": "e7-e5",
+        "Annot": "The English Opening. White stakes a claim on the critical d5 square without committing a central pawn. Anand responds directly, occupying the center with his e-pawn in Reversed Sicilian fashion.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "2",
+        "Wh": "b1-c3",
+        "Bl": "f8-b4",
+        "Annot": "The Kramnik-Shirov Counterattack. Black develops his dark-squared bishop aggressively, preparing to part with the bishop pair to damage White's pawn structure.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "3",
+        "Wh": "c3-d5",
+        "Bl": "b4-c5",
+        "Annot": "Giri's knight leaps forward to evict the intruder with tempo. Anand preserves the active bishop, retreating it along the sensitive a7-g1 diagonal.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "4",
+        "Wh": "e2-e3",
+        "Bl": "g8-f6",
+        "Annot": "White blunts the bishop's diagonal while preparing central expansion with d2-d4. Black calmly brings out his knight, challenging White's outpost on d5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "5",
+        "Wh": "b2-b4",
+        "Bl": "f6xd5",
+        "Annot": "A sharp flank thrust that gains time by kicking the c5-bishop. Anand elects to remove the advanced knight first, clarifying the central pawn tension.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "6",
+        "Wh": "b4xc5",
+        "Bl": "d5-f6",
+        "Annot": "White captures the bishop, securing the bishop pair at the cost of doubled c-pawns. Black's knight retreats to f6, refocusing on central control.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "7",
+        "Wh": "g1-f3",
+        "Bl": "b8-c6",
+        "Annot": "Giri develops the knight with an attack on e5. Anand defends the pawn naturally with his queen's knight, establishing active piece coordination.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "8",
+        "Wh": "f1-e2",
+        "Bl": "e8-g8",
+        "Annot": "White develops his bishop smoothly to prepare castling. Black ushers his king into castle safety before seeking central play.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "9",
+        "Wh": "c1-b2",
+        "Bl": "d7-d6",
+        "Annot": "Giri places his bishop on the long diagonal, increasing the pressure against e5. Anand shores up the center and opens diagonals for his queenside pieces.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "10",
+        "Wh": "c5xd6",
+        "Bl": "c7xd6",
+        "Annot": "White liquidates the doubled pawn to open central files. Black recaptures toward the center, creating a flexible pawn front.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "11",
+        "Wh": "e1-g1",
+        "Bl": "f8-e8",
+        "Annot": "Giri completes kingside development and tucks his monarch away. Anand centralizes the rook, fortifying e5 and anticipating the opening of the e-file.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "12",
+        "Wh": "a2-a4",
+        "Bl": "b7-b6",
+        "Annot": "A useful probe on the flank that secures queenside space. Anand responds solidly to blunt White's queenside expansion and stabilize his pawn structure before shifting his focus to active piece play.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "13",
+        "Wh": "d2-d3",
+        "Bl": "c8-g4",
+        "Annot": "White solidifies his center with a modest pawn step. Anand pins the f3-knight, seeking to ease the defense by trading off minor pieces.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "14",
+        "Wh": "h2-h3",
+        "Bl": "g4-h5",
+        "Annot": "Giri immediately asks the bishop what its intentions are. Anand maintains the pin, retreating along the h5-d1 diagonal.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "15",
+        "Wh": "g2-g4",
+        "Bl": "h5-g6",
+        "Annot": "A bold kingside thrust! Giri breaks the pin with vigor and gains space, driving Black's bishop into passive confinement on g6.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "16",
+        "Wh": "f3-h4",
+        "Bl": "a8-c8",
+        "Annot": "The knight springs to the rim to hunt down Black's remaining bishop. Anand brings his passive piece so far to the open c-file, seeking queenside counterplay.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "17",
+        "Wh": "h4xg6",
+        "Bl": "h7xg6",
+        "Annot": "White captures on g6, securing an uncontested bishop pair against Black's two knights. Black recaptures toward the center, opening the h-file.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "18",
+        "Wh": "e2-f3",
+        "Bl": "g6-g5",
+        "Annot": "White's light-squared bishop finds an active diagonal pointing straight toward Black's queenside and center. Anand lashes out with 18...g5 to halt White's impending f2-f4 push, but this seriously weakens his kingside pawn shelter.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "19",
+        "Wh": "f3-g2",
+        "Bl": "f6-d7",
+        "Annot": "Giri prudently drops the bishop back to g2 to clear the f-file for his f-pawn. Anand reroutes his knight toward c5 to occupy an active central outpost.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "20",
+        "Wh": "f2-f4",
+        "Bl": "g5xf4",
+        "Annot": "White strikes at once on the kingside to blast open lines for his heavy pieces. Black captures, surrendering the f-file to White's rook.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "21",
+        "Wh": "e3xf4",
+        "Bl": "d7-c5",
+        "Annot": "Recapturing opens the center and gives White complete command of the f-file. Black plants his knight on the c5-outpost, eyeing counterplay against d3 and e4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "22",
+        "Wh": "f4xe5",
+        "Bl": "d6xe5",
+        "Annot": "Giri opens the center to maximize the power of his bishop pair. Black recaptures with the pawn, but his e5-pawn now becomes an isolated target.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "23",
+        "Wh": "g2-d5",
+        "Bl": "e8-f8",
+        "Annot": "A monster centralization! Giri plants his light-squared bishop on d5 where it dominates the entire board and pins down f7. Anand is forced to defend f7 with his rook.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "24",
+        "Wh": "d1-f3",
+        "Bl": "d8-d7",
+        "Annot": "White piles heavy artillery on the f-file, threatening immediate destruction on f7. Anand centralizes his queen on d7 to connect his rooks and guard the second rank.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "25",
+        "Wh": "b2-c3",
+        "Bl": "c5-e6",
+        "Annot": "Giri repositions his dark-squared bishop to c3, training it toward the weakened dark squares on the kingside. Anand's knight retreats from c5 to the solid e6-outpost to contest d4 and f4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "26",
+        "Wh": "a1-e1",
+        "Bl": "c6-e7",
+        "Annot": "White mobilizes his reserve rook to the open e-file, exerting suffocating pressure. Anand redirects his queen's knight from c6 to e7, aiming to challenge and eliminate White's monster bishop on d5.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "27",
+        "Wh": "e1xe5",
+        "Bl": "e7xd5",
+        "Annot": "Giri pounces on the undefended e5-pawn with his rook. Black immediately eliminates White's powerful d5-bishop with the knight to relieve the central vise.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "28",
+        "Wh": "e5xd5",
+        "Bl": "d7xa4",
+        "Annot": "White recaptures with the rook, dominating the d-file with crushing active pieces. Anand counterattacks by snatching the loose a4-pawn with his queen.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "29",
+        "Wh": "g4-g5",
+        "Bl": "c8-c5",
+        "Annot": "The thematic kingside breakthrough! White advances g5 to rip open lines around Black's king. Anand challenges White's commanding rook along the c-file.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "30",
+        "Wh": "h3-h4",
+        "Bl": "c5xd5",
+        "Annot": "Giri calmly reinforces g5, refusing to be distracted on the queenside. Black trades on d5 to eliminate White's infiltrating rook.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "31",
+        "Wh": "c4xd5",
+        "Bl": "e6-c5",
+        "Annot": "White recaptures with the pawn, establishing a menacing passed pawn on d5. Anand's remaining knight hops from e6 to c5 to blockade the center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 40,
+        "MoveNo": "32",
+        "Wh": "g5-g6",
+        "Bl": "a4-d7",
+        "Annot": "With 32. g6!, White shatters Black's king fortress with deadly finality. Anand centralizes his queen to c6, but the assault is already unstoppable. This duel ended in a decisive, bloody triumph for Anish—securing the victory and allowing him to survive, so that he might live to draw in another duel yet to come. In hindsight, the drawers are the survivors.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 41,
+        "MoveNo": "33",
+        "Wh": "c3-b4",
+        "Bl": "",
+        "Annot": "The elegant coup de grâce! The dark-squared bishop skewers and pins the c5-knight against Black's defenseless position. Faced with decisive material loss and unstoppable king-attacks, Viswanathan Anand conceded defeat.",
         "AdAnnot": "",
         "RtfAnnot": ""
       }
