@@ -12117,5 +12117,223 @@
         "RtfAnnot": ""
       }
     ]
+  },
+  {
+    "chsGm": {
+      "Id": 42,
+      "GName": "Semi-Slav / Anand's Immortal - Levon Aronian vs. Viswanathan Anand, Wijk aan Zee (2013)",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": "Round 4, Tata Steel. World Champion Viswanathan Anand uncorks an astonishing series of piece sacrifices culminating in 23...Be3!!, evoking Rotlewi vs. Rubinstein."
+    },
+    "moves": [
+      {
+        "Id": 42,
+        "MoveNo": "1",
+        "Wh": "d2-d4",
+        "Bl": "d7-d5",
+        "Annot": "Aronian stakes a claim in the center with his queen's pawn. Anand responds in kind, establishing firm central parity.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "2",
+        "Wh": "c2-c4",
+        "Bl": "c7-c6",
+        "Annot": "White offers the traditional Queen's Gambit pawn to contest d5. Anand declines with the solid Slav setup, buttressing his central stronghold.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "3",
+        "Wh": "g1-f3",
+        "Bl": "g8-f6",
+        "Annot": "Both sides bring their king's knights toward the center, developing naturally while contesting key central squares.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "4",
+        "Wh": "b1-c3",
+        "Bl": "e7-e6",
+        "Annot": "White increases the pressure against d5. Anand plays 4...e6, transposing into the Semi-Slav Defense—a resilient fortress packed with latent counter-punching power.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "5",
+        "Wh": "e2-e3",
+        "Bl": "b8-d7",
+        "Annot": "White solidifies his central d4-pawn and opens a diagonal for his light-squared bishop. Black develops his queen's knight to d7, the starting post of the classical Meran Variation.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "6",
+        "Wh": "f1-d3",
+        "Bl": "d5xc4",
+        "Annot": "White develops his bishop to an aggressive central post. Anand pounces at once, surrendering the center with tempo to lure White's bishop into a recapture.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "7",
+        "Wh": "d3xc4",
+        "Bl": "b7-b5",
+        "Annot": "White regains his pawn. Anand immediately kicks the bishop with 7...b5, initiating queenside expansion and making room for his c8-bishop to fianchetto.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "8",
+        "Wh": "c4-d3",
+        "Bl": "f8-d6",
+        "Annot": "White drops the bishop back to d3 to keep watch over e4. Anand develops his dark-squared bishop to d6, eyeing White's kingside while keeping his pieces flexible.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "9",
+        "Wh": "e1-g1",
+        "Bl": "e8-g8",
+        "Annot": "Both grandmasters escort their monarchs to safety before the central gates burst open.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "10",
+        "Wh": "d1-c2",
+        "Bl": "c8-b7",
+        "Annot": "Aronian forms a battery with queen and bishop along the b1-h7 diagonal possibly to connect his rooks. Anand fianchettoes his light-squared bishop onto the long diagonal, aiming directly at the white king.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "11",
+        "Wh": "a2-a3",
+        "Bl": "a8-c8",
+        "Annot": "Aronian takes control of b4 to prepare queenside play. Anand calmly stations his rook on the semi-open c-file, anticipating the inevitable central explosion.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "12",
+        "Wh": "f3-g5",
+        "Bl": "c6-c5",
+        "Annot": "A provocative lunge! White's knight leaps forward to attack h7. Unfazed, Anand unleases 12...c5!, the thematic strike that sacrifices the h-pawn to tear open central diagonals for his bishops.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "13",
+        "Wh": "g5xh7",
+        "Bl": "f6-g4",
+        "Annot": "White captures the pawn and attacks Black's f8-rook. Evoking Rubinstein's immortal concept from Rotlewi vs. Rubinstein, Anand brazenly ignores the rook! His knight springs to g4, training lethal crossfire alongside the d6-bishop onto h2 and clearing the path for a decisive kingside onslaught.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "14",
+        "Wh": "f2-f4",
+        "Bl": "c5xd4",
+        "Annot": "Aronian is forced to push f4 to shut down Black's bishop and shield his king. Anand captures on d4, ripping open the center and undermining White's knight on c3.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "15",
+        "Wh": "e3xd4",
+        "Bl": "d6-c5",
+        "Annot": "White recaptures with the e-pawn. Now comes the first bolt from the blue: Anand offers his bishop on c5, pinning and destroying White's d4-pawn along the dangerous a7-g1 diagonal.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "16",
+        "Wh": "d3-e2",
+        "Bl": "d7-e5",
+        "Annot": "Aronian declines the bishop with 16. Be2, since 16. dxc5 Nxc5! unleashes an overwhelming assault. Anand replies with the game's immortal masterstroke: 16... Nde5!!, leaving both knights and the bishop under fire. If White now plays 17. fxe5, Black finishes with a storybook smothered mate: 17... Qd4+ 18. Kh1 Qg1+! 19. Rxg1 Nf2#.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "17",
+        "Wh": "e2xg4",
+        "Bl": "c5xd4+",
+        "Annot": "White captures the intrusive knight on g4. Anand strikes with check: the bishop captures on d4, driving White's monarch into the dark corner.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "18",
+        "Wh": "g1-h1",
+        "Bl": "e5xg4",
+        "Annot": "The white king cowers on h1. Anand recaptures on g4 with his knight, renewing vicious threats against f2 and h2.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "19",
+        "Wh": "h7xf8",
+        "Bl": "f7-f5",
+        "Annot": "Aronian finally captures the stranded f8-rook, but it is too late. Anand plays the quiet, suffocating move 19...f5!, cementing the g4-knight and slamming the door shut on any white counterplay.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+{
+      "Id": 42,
+      "MoveNo": "20",
+      "Wh": "f8-g6",
+      "Bl": "d8-f6",
+      "Annot": "Aronian's knight hops to g6 to shore up the weakened f4-pawn and stem the kingside bleeding. Anand brings his queen into the attack with 20... Qf6, directly targeting the intruder on g6 while preparing to pivot laterally along the sixth rank to h6 or h5 with lethal effect.",
+      "AdAnnot": "",
+      "RtfAnnot": ""
+    },
+      {
+        "Id": 42,
+        "MoveNo": "21",
+        "Wh": "h2-h3",
+        "Bl": "f6xg6",
+        "Annot": "Aronian lashes out with 21.h3, attempting to dislodge the menacing knight. Anand calmly eliminates the g6-knight with his queen, daring White to capture on g4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "22",
+        "Wh": "c2-e2",
+        "Bl": "g6-h5",
+        "Annot": "White cannot play 22.hxg4 because 22...Qh6# is mate! Aronian tries 22.Qe2 to guard along the second rank. Anand shifts his queen to h5, pinning the h3-pawn to White's king.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 42,
+        "MoveNo": "23",
+        "Wh": "e2-d3",
+        "Bl": "d4-e3",
+        "Annot": "White shifts his queen from e2 to d3 to bolster the h3-pawn. Anand delivers the aesthetic coup de grâce: 23... Be3!!, stepping the d4-bishop straight into the line of fire to sever the queen's defense of h3. Seeing that 24. Bxe3 Qxh3+ 25. Kg1 Qh2# is inescapable, Aronian resigned.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
   }
 ]
