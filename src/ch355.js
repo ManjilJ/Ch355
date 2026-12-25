@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import io from "socket.io-client";
 import axios from "axios";
-import seedGames from "./chessGames.json";
+// import seedGames from "./chessGames.json";
 import { Chess } from "chess.js";
 import { generateAICommentary } from "./chessCommentator.js";
 import Board3D from "./Board3D.jsx";
@@ -44,7 +44,7 @@ const CHESS_BACKEND_URL = (
   process.env.REACT_APP_CHESS_BACKEND_URL || "http://localhost:8083"
 ).replace(/\/$/, "");
 const CONFIG_KEY = "ch355_ui_config";
-
+const GAMES_BASE_URL = `${process.env.PUBLIC_URL || ""}/games`;
 function readConfig() {
   try {
     const raw = localStorage.getItem(CONFIG_KEY);
@@ -427,9 +427,20 @@ export default function ChessLedger() {
 
   // library / playback
   const [mode, setMode] = useState("freeplay");
-  const [library, setLibrary] = useState(seedGames);
   const [activeGame, setActiveGame] = useState(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryIndex, setLibraryIndex] = useState([]);
+  const [customGames, setCustomGames] = useState([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [loadingGameId, setLoadingGameId] = useState(null);
+  const [librarySearch, setLibrarySearch] = useState("");
+
+  const libraryIndexRef = useRef([]);
+  const customGamesRef = useRef([]);
+  const chunkCacheRef = useRef(new Map());
+  const chunkPromiseRef = useRef(new Map());
+  const indexPromiseRef = useRef(null);
+
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState("");
 
@@ -449,6 +460,28 @@ export default function ChessLedger() {
     pauseFor: DEFAULT_PAUSE_MS,
     remind: "",
   });
+
+  const mergedLibraryIndex = useMemo(() => {
+    const map = new Map();
+    for (const item of libraryIndex) {
+      map.set(Number(item.Id), item);
+    }
+    for (const g of customGames) {
+      const id = Number(g.chsGm?.Id);
+      map.set(id, {
+        Id: id,
+        GName: g.chsGm?.GName || `Game ${id}`,
+        PauseFor: Number(g.chsGm?.PauseFor) || 2222,
+        moveCount: Array.isArray(g.moves) ? g.moves.length : 0,
+        chunk: null,
+        isCustom: true,
+      });
+    }
+    return Array.from(map.values());
+  }, [libraryIndex, customGames]);
+
+  useEffect(() => { libraryIndexRef.current = mergedLibraryIndex; }, [mergedLibraryIndex]);
+  useEffect(() => { customGamesRef.current = customGames; }, [customGames]);
 
   const [running, setRunning] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -507,7 +540,6 @@ export default function ChessLedger() {
   const [autoNext, setAutoNext] = useState(false);
   const [secondLastIndicate, setSecondLastIndicate] = useState(false);
   const autoNextRef = useRef(false);
-  const libraryRef = useRef(library);
   const activeGameRef = useRef(activeGame);
   const libraryDirectionRef = useRef(1);
   const pauseForRef = useRef(gameMeta.pauseFor);
@@ -523,7 +555,6 @@ export default function ChessLedger() {
   useEffect(() => { blinkRef.current = blink; }, [blink]);
   useEffect(() => { runningRef.current = running; }, [running]);
   useEffect(() => { autoNextRef.current = autoNext; }, [autoNext]);
-  useEffect(() => { libraryRef.current = library; }, [library]);
   useEffect(() => { activeGameRef.current = activeGame; }, [activeGame]);
   const themeCtx = useTheme();
   const xmode = themeCtx?.xmode || "light";
@@ -1874,6 +1905,118 @@ export default function ChessLedger() {
     setSetupError("");
   }
 
+async function ensureLibraryIndex() {
+    if (libraryIndex.length > 0) return libraryIndex;
+    if (indexPromiseRef.current) return indexPromiseRef.current;
+
+    setLibraryLoading(true);
+    indexPromiseRef.current = fetch(`${GAMES_BASE_URL}/index.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load game index (${res.status})`);
+        return res.json();
+      })
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        setLibraryIndex(list);
+        return list;
+      })
+      .catch((err) => {
+        console.warn("Library index load failed:", err);
+        indexPromiseRef.current = null;
+        return [];
+      })
+      .finally(() => {
+        setLibraryLoading(false);
+      });
+
+    return indexPromiseRef.current;
+  }
+
+  async function fetchChunk(chunkFile) {
+    if (!chunkFile) return [];
+    if (chunkCacheRef.current.has(chunkFile)) {
+      return chunkCacheRef.current.get(chunkFile);
+    }
+    if (chunkPromiseRef.current.has(chunkFile)) {
+      return chunkPromiseRef.current.get(chunkFile);
+    }
+
+    const p = fetch(`${GAMES_BASE_URL}/${chunkFile}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load ${chunkFile} (${res.status})`);
+        return res.json();
+      })
+      .then((games) => {
+        const list = Array.isArray(games) ? games : [];
+        chunkCacheRef.current.set(chunkFile, list);
+        return list;
+      })
+      .finally(() => {
+        chunkPromiseRef.current.delete(chunkFile);
+      });
+
+    chunkPromiseRef.current.set(chunkFile, p);
+    return p;
+  }
+
+  async function fetchGameById(id, customList = customGamesRef.current) {
+    const targetId = Number(id);
+    const localCustom = (customList || []).find((g) => Number(g.chsGm?.Id) === targetId);
+    if (localCustom) return localCustom;
+
+    const idxList = await ensureLibraryIndex();
+    const entry = idxList.find((item) => Number(item.Id) === targetId);
+    if (!entry || !entry.chunk) return null;
+
+    const chunkGames = await fetchChunk(entry.chunk);
+    return chunkGames.find((g) => Number(g.chsGm?.Id) === targetId) || null;
+  }
+
+  function getAdjacentIndexEntry(currentId) {
+    const list = libraryIndexRef.current;
+    if (!Array.isArray(list) || list.length < 2) return null;
+
+    const sorted = [...list].sort((a, b) => Number(a.Id) - Number(b.Id));
+    const curIdx = sorted.findIndex((item) => Number(item.Id) === Number(currentId));
+    if (curIdx === -1) return null;
+
+    let dir = libraryDirectionRef.current;
+    let nextIdx = curIdx + dir;
+    if (nextIdx >= sorted.length) {
+      dir = -1;
+      nextIdx = curIdx - 1;
+    } else if (nextIdx < 0) {
+      dir = 1;
+      nextIdx = curIdx + 1;
+    }
+    nextIdx = Math.max(0, Math.min(sorted.length - 1, nextIdx));
+    return { entry: sorted[nextIdx], dir };
+  }
+
+  function openLibraryModal() {
+    setLibraryOpen(true);
+    ensureLibraryIndex();
+  }
+
+  async function handleLoadLibraryItem(item) {
+    setLoadingGameId(item.Id);
+    try {
+      const game = await fetchGameById(item.Id);
+      if (game) loadGame(game);
+    } finally {
+      setLoadingGameId(null);
+    }
+  }
+
+  // Prefetch next game's chunk in the background when Auto-Next/Prev is active
+  useEffect(() => {
+    if (mode !== "library" || !activeGame || !autoNext) return;
+    const adj = getAdjacentIndexEntry(activeGame.chsGm.Id);
+    if (adj?.entry?.chunk && !chunkCacheRef.current.has(adj.entry.chunk)) {
+      fetchChunk(adj.entry.chunk).catch(() => {});
+    }
+  }, [mode, activeGame, autoNext, mergedLibraryIndex]);
+
   function loadGame(game) {
     const { plies: loadedPlies, annotations: loadedAnnot } = loadGameMoves(game.moves, game.chsGm.StrtPos);
     setRunning(false);
@@ -1917,28 +2060,46 @@ export default function ChessLedger() {
     });
   }
 
-  function advanceToNextLibraryGame() {
+function advanceToNextLibraryGame() {
     const currentGame = activeGameRef.current;
-    const lib = libraryRef.current;
-    if (!currentGame || !Array.isArray(lib) || lib.length < 2) return false;
+    if (!currentGame) return false;
 
-    const sorted = [...lib].sort((a, b) => a.chsGm.Id - b.chsGm.Id);
-    const curIdx = sorted.findIndex((g) => g.chsGm.Id === currentGame.chsGm.Id);
-    if (curIdx === -1) return false;
+    const adj = getAdjacentIndexEntry(currentGame.chsGm.Id);
+    if (!adj) return false;
 
-    let dir = libraryDirectionRef.current;
-    let nextIdx = curIdx + dir;
-    if (nextIdx >= sorted.length) { dir = -1; nextIdx = curIdx - 1; }
-    else if (nextIdx < 0) { dir = 1; nextIdx = curIdx + 1; }
-    nextIdx = Math.max(0, Math.min(sorted.length - 1, nextIdx));
+    const { entry, dir } = adj;
     libraryDirectionRef.current = dir;
 
     const outgoingDefault = loadedDefaultPauseForRef.current || DEFAULT_PAUSE_MS;
     const outgoingCurrent = pauseForRef.current || DEFAULT_PAUSE_MS;
     const factor = outgoingDefault > 0 ? outgoingCurrent / outgoingDefault : 1;
 
-    loadGameForAutoplay(sorted[nextIdx], factor);
-    return true;
+    // 1. Check custom games or already-prefetched chunk cache (zero latency)
+    const customHit = customGamesRef.current.find((g) => Number(g.chsGm?.Id) === Number(entry.Id));
+    const cachedChunk = entry.chunk ? chunkCacheRef.current.get(entry.chunk) : null;
+    const cachedHit = customHit || cachedChunk?.find((g) => Number(g.chsGm?.Id) === Number(entry.Id));
+
+    if (cachedHit) {
+      loadGameForAutoplay(cachedHit, factor);
+      return true;
+    }
+
+    // 2. Fallback if user hit the end before prefetch completed: pause briefly, fetch, resume
+    if (entry.chunk) {
+      setRunning(false);
+      fetchChunk(entry.chunk)
+        .then((games) => {
+          const found = games.find((g) => Number(g.chsGm?.Id) === Number(entry.Id));
+          if (found) {
+            loadGameForAutoplay(found, factor);
+            setRunning(true);
+          }
+        })
+        .catch(() => {});
+      return true;
+    }
+
+    return false;
   }
 
   function handleRun() {
@@ -2081,7 +2242,10 @@ export default function ChessLedger() {
       if (!parsed.chsGm || !Array.isArray(parsed.moves)) {
         throw new Error("Expected an object with chsGm and moves[]");
       }
-      setLibrary((prev) => [...prev, parsed]);
+      setCustomGames((prev) => {
+        const id = Number(parsed.chsGm.Id);
+        return [...prev.filter((g) => Number(g.chsGm.Id) !== id), parsed];
+      });
       setImportText("");
       setImportError("");
     } catch (e) {
@@ -2213,7 +2377,7 @@ export default function ChessLedger() {
     [xmode]
   );
 
-  function applyConfig(cfg, libSource = library) {
+async function applyConfig(cfg) {
     if (!cfg) return;
     setRunning(false);
 
@@ -2252,19 +2416,21 @@ export default function ChessLedger() {
       themeCtx.toggleTheme();
     }
 
-    let mergedLib = libSource;
+    let mergedCustom = customGamesRef.current;
     if (Array.isArray(cfg.customGames) && cfg.customGames.length > 0) {
-      const ids = new Set(libSource.map((g) => g.chsGm.Id));
-      const extra = cfg.customGames.filter((g) => g?.chsGm && !ids.has(g.chsGm.Id));
+      const ids = new Set(mergedCustom.map((g) => Number(g.chsGm.Id)));
+      const extra = cfg.customGames.filter((g) => g?.chsGm && !ids.has(Number(g.chsGm.Id)));
       if (extra.length) {
-        mergedLib = [...libSource, ...extra];
-        setLibrary(mergedLib);
+        mergedCustom = [...mergedCustom, ...extra];
+        customGamesRef.current = mergedCustom;
+        setCustomGames(mergedCustom);
       }
     }
 
     const pauseFor = Math.min(60000, Math.max(1234, Number(cfg.pauseFor) || DEFAULT_PAUSE_MS));
+
     if (cfg.mode === "library" && cfg.loadedId != null) {
-      const found = mergedLib.find((g) => Number(g.chsGm.Id) === Number(cfg.loadedId));
+      const found = await fetchGameById(cfg.loadedId, mergedCustom);
       if (found) {
         const { plies: loadedPlies, annotations: loadedAnnot } = loadGameMoves(found.moves, found.chsGm.StrtPos);
         setMode("library");
@@ -2300,7 +2466,6 @@ export default function ChessLedger() {
   }
 
   function saveConfig() {
-    const seedIds = new Set(seedGames.map((g) => g.chsGm.Id));
     const payload = {
       appScale,
       boardPos,
@@ -2334,7 +2499,7 @@ export default function ChessLedger() {
       boardFocus,
       boardFlipped,
       xmode,
-      customGames: library.filter((g) => !seedIds.has(g.chsGm.Id)),
+      customGames: customGamesRef.current,
     };
     try {
       localStorage.setItem(CONFIG_KEY, JSON.stringify(payload));
@@ -2354,12 +2519,13 @@ export default function ChessLedger() {
     applyConfig(cfg);
   }
 
-  const restoredOnceRef = useRef(false);
+const restoredOnceRef = useRef(false);
   useEffect(() => {
     if (restoredOnceRef.current) return;
     restoredOnceRef.current = true;
+    ensureLibraryIndex(); 
     const cfg = readConfig();
-    if (cfg) applyConfig(cfg, library);
+    if (cfg) applyConfig(cfg);
   }, []);
 
   return (
@@ -3707,7 +3873,7 @@ export default function ChessLedger() {
 
                 <div className="section-label">Library &amp; Position</div>
                 <div className="btn-row">
-                  <button className="btn primary" onClick={() => setLibraryOpen(true)}>Load…</button>
+                  <button className="btn primary" onClick={openLibraryModal}>Load…</button>
                   <button className="btn" onClick={newGame}>New Game</button>
                   <button className="btn" onClick={() => setBoardFlipped((f) => !f)}>
                     {boardFlipped ? "🔃 Flip Board (Black)" : "🔃 Flip Board (White)"}
@@ -4123,22 +4289,51 @@ export default function ChessLedger() {
         )}
 
         {/* Game Library Modal */}
+{/* Game Library Modal */}
         {libraryOpen && (
           <div className="modal-backdrop" onClick={() => setLibraryOpen(false)}>
             <div className="modal" style={{ minWidth: 460 }} onClick={(e) => e.stopPropagation()}>
               <h3>Game library</h3>
+              <input
+                className="games-input"
+                style={{ width: "100%", marginBottom: 10, boxSizing: "border-box" }}
+                placeholder="Search by title or Id…"
+                value={librarySearch}
+                onChange={(e) => setLibrarySearch(e.target.value)}
+              />
               <div className="library-list">
-                {library.map((g) => (
-                  <div className="library-row" key={g.chsGm.Id}>
-                    <div>
-                      <div className="library-row-title">{g.chsGm.GName}</div>
-                      <div className="library-row-meta">
-                        Id {g.chsGm.Id} · pause {g.chsGm.PauseFor}ms · {g.moves.length} recorded move-pairs
-                      </div>
-                    </div>
-                    <button className="btn primary" onClick={() => loadGame(g)}>Load</button>
+                {libraryLoading && mergedLibraryIndex.length === 0 && (
+                  <div className="library-row">
+                    <span className="library-row-meta">Loading game list…</span>
                   </div>
-                ))}
+                )}
+                {mergedLibraryIndex
+                  .filter((item) => {
+                    const q = librarySearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      String(item.Id).includes(q) ||
+                      (item.GName || "").toLowerCase().includes(q)
+                    );
+                  })
+                  .map((item) => (
+                    <div className="library-row" key={item.Id}>
+                      <div>
+                        <div className="library-row-title">{item.GName}</div>
+                        <div className="library-row-meta">
+                          Id {item.Id} · pause {item.PauseFor}ms · {item.moveCount} recorded move-pairs
+                          {item.chunk ? ` · ${item.chunk}` : " · imported"}
+                        </div>
+                      </div>
+                      <button
+                        className="btn primary"
+                        disabled={loadingGameId === item.Id}
+                        onClick={() => handleLoadLibraryItem(item)}
+                      >
+                        {loadingGameId === item.Id ? "Loading…" : "Load"}
+                      </button>
+                    </div>
+                  ))}
               </div>
               <div className="section-label">Import a game (JSON)</div>
               <textarea
