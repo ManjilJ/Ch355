@@ -12298,15 +12298,15 @@
         "AdAnnot": "",
         "RtfAnnot": ""
       },
-{
-      "Id": 42,
-      "MoveNo": "20",
-      "Wh": "f8-g6",
-      "Bl": "d8-f6",
-      "Annot": "Aronian's knight hops to g6 to shore up the weakened f4-pawn and stem the kingside bleeding. Anand brings his queen into the attack with 20... Qf6, directly targeting the intruder on g6 while preparing to pivot laterally along the sixth rank to h6 or h5 with lethal effect.",
-      "AdAnnot": "",
-      "RtfAnnot": ""
-    },
+      {
+        "Id": 42,
+        "MoveNo": "20",
+        "Wh": "f8-g6",
+        "Bl": "d8-f6",
+        "Annot": "Aronian's knight hops to g6 to shore up the weakened f4-pawn and stem the kingside bleeding. Anand brings his queen into the attack with 20... Qf6, directly targeting the intruder on g6 while preparing to pivot laterally along the sixth rank to h6 or h5 with lethal effect.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
       {
         "Id": 42,
         "MoveNo": "21",
@@ -12331,6 +12331,235 @@
         "Wh": "e2-d3",
         "Bl": "d4-e3",
         "Annot": "White shifts his queen from e2 to d3 to bolster the h3-pawn. Anand delivers the aesthetic coup de grâce: 23... Be3!!, stepping the d4-bishop straight into the line of fire to sever the queen's defense of h3. Seeing that 24. Bxe3 Qxh3+ 25. Kg1 Qh2# is inescapable, Aronian resigned.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
+  },
+  {
+    "chsGm": {
+      "Id": 43,
+      "GName": "Blackmar-Diemer Gambit / Halosar Trap - Emil Josef Diemer vs. Hermann Halosar, Baden-Baden (1934)",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": "A ferocious 9-move miniature where White sacrifices a queen to deliver a picturesque checkmate on c7."
+    },
+    "moves": [
+      {
+        "Id": 43,
+        "MoveNo": "1",
+        "Wh": "d2-d4",
+        "Bl": "d7-d5",
+        "Annot": "White stakes a claim in the center with his queen's pawn. Black responds symmetrically to control the vital central squares.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "2",
+        "Wh": "e2-e4",
+        "Bl": "d5xe4",
+        "Annot": "The Blackmar-Diemer Gambit! White boldly offers the e-pawn to open lines against Black's king. Black accepts the challenge.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "3",
+        "Wh": "b1-c3",
+        "Bl": "g8-f6",
+        "Annot": "White develops his knight to pressure e4. Black brings out his king's knight, naturally defending the gambit pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "4",
+        "Wh": "f2-f3",
+        "Bl": "e4xf3",
+        "Annot": "White offers a second pawn to accelerate piece development. Black captures, hoping to convert the material advantage.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "5",
+        "Wh": "d1xf3",
+        "Bl": "d8xd4",
+        "Annot": "The aggressive Ryder Gambit. White develops the queen while leaving d4 unprotected. Black snatches a third pawn, but his queen becomes an immediate target.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "6",
+        "Wh": "c1-e3",
+        "Bl": "d4-b4",
+        "Annot": "White develops the bishop with tempo by attacking the queen. Black retreats to b4, hitting b2 and pinning White's knight.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "7",
+        "Wh": "e1-c1",
+        "Bl": "c8-g4",
+        "Annot": "White castles queenside, seizing the open d-file with his rook. Black skewers White's queen and rook, believing he has won decisive material.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "8",
+        "Wh": "c3-b5",
+        "Bl": "g4xf3",
+        "Annot": "A thunderous counter-blow! White ignores the attack on his queen and targets c7. Blindsided by the free queen, Black captures on f3, walking straight into the trap.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 43,
+        "MoveNo": "9",
+        "Wh": "b5xc7#",
+        "Bl": "",
+        "Annot": "Checkmate! The knight lands on c7 while the d1-rook cuts off the d-file. Boxed in by his own pieces, Black's king cannot escape.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      }
+    ]
+  },
+  {
+    "chsGm": {
+      "Id": 44,
+      "GName": "King's Gambit Accepted: Cunningham / The Royal Hunt - Tactical Miniature (1925)",
+      "PauseFor": 3333,
+      "StrtPos": "",
+      "Remind": "A sparkling 14-move King's Gambit miniature featuring a bishop sacrifice on f7, a king hunt to c8, and a textbook smothered knight mate on b6."
+    },
+    "moves": [
+      {
+        "Id": 44,
+        "MoveNo": "1",
+        "Wh": "e2-e4",
+        "Bl": "e7-e5",
+        "Annot": "White stakes an immediate claim in the center with the king's pawn. Black responds symmetrically to dispute central control.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "2",
+        "Wh": "f2-f4",
+        "Bl": "e5xf4",
+        "Annot": "The King's Gambit. White offers the f-pawn to deflect Black's central presence and rip open the f-file. Black accepts the challenge.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "3",
+        "Wh": "g1-f3",
+        "Bl": "f8-e7",
+        "Annot": "White develops the knight to restrain queen incursions. Black selects the Cunningham Defense, preparing a sharp bishop check on h4.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "4",
+        "Wh": "f1-c4",
+        "Bl": "e7-h4+",
+        "Annot": "White aims directly at Black's sensitive f7-point. Black delivers the thematic check, forcing White's monarch to relinquish castling rights.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "5",
+        "Wh": "e1-f1",
+        "Bl": "d7-d6",
+        "Annot": "White steps his king to f1, confident that rapid piece mobilization will offset his displaced king. Black shores up his pawn chain.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "6",
+        "Wh": "d2-d4",
+        "Bl": "c8-g4",
+        "Annot": "White establishes an ideal classical pawn center while uncovering an attack on f4. Black pins the f3-knight to pressure the center.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "7",
+        "Wh": "c1xf4",
+        "Bl": "c7-c5",
+        "Annot": "White recaptures the gambit pawn with an active bishop. Black strikes impatiently at White's d4-pawn, neglecting development.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "8",
+        "Wh": "d4xc5",
+        "Bl": "d8-c7",
+        "Annot": "White liquidates the central tension to open attacking avenues. Black brings his queen to c7, attempting to regain the pawn.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "9",
+        "Wh": "f4-d6",
+        "Bl": "c7-d8",
+        "Annot": "A bone in the throat! The bishop invades d6 with tempo. Black's queen is forced to beat an awkward retreat to d8.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "10",
+        "Wh": "c4xf7+",
+        "Bl": "e8-d7",
+        "Annot": "The fireworks begin! White sacrifices the bishop on f7 with check. Black cannot capture with 10...Kxf7 due to 11.Ne5+ winning the g4-bishop, so the king steps forward into the crossfire.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "11",
+        "Wh": "f3-e5+",
+        "Bl": "d7-c8",
+        "Annot": "A vicious discovered attack and royal check! The knight lands on e5, driving Black's hunted monarch onto the c8-square.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "12",
+        "Wh": "d1xg4+",
+        "Bl": "b8-d7",
+        "Annot": "White eliminates the pinned g4-bishop with check. Black is forced to interpose with 12...Nd7 to parry the queen check.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "13",
+        "Wh": "e5xd7",
+        "Bl": "g8-h6",
+        "Annot": "White eliminates the pinned defender with the knight. Desperate to relieve the pressure, Black develops his knight to h6 to attack the queen.",
+        "AdAnnot": "",
+        "RtfAnnot": ""
+      },
+      {
+        "Id": 44,
+        "MoveNo": "14",
+        "Wh": "d7-b6#",
+        "Bl": "",
+        "Annot": "Checkmate! The knight delivers a thunderous double check and smothered mate on b6! Black's king is hemmed in by his own pieces and cannot escape.",
         "AdAnnot": "",
         "RtfAnnot": ""
       }
