@@ -4322,7 +4322,6 @@ const restoredOnceRef = useRef(false);
                         <div className="library-row-title">{item.GName}</div>
                         <div className="library-row-meta">
                           Id {item.Id} · pause {item.PauseFor}ms · {item.moveCount} recorded move-pairs
-                          {item.chunk ? ` · ${item.chunk}` : " · imported"}
                         </div>
                       </div>
                       <button
