@@ -370,12 +370,13 @@ function CameraRig({
   const { camera, gl } = useThree();
   const lastTapRef = useRef(0);
 
-  const syncCameraRef = React.useCallback(() => {
+const syncCameraRef = React.useCallback(() => {
     if (!camera3DRef) return;
     const t = controlsRef.current?.target;
     camera3DRef.current = {
       position: [camera.position.x, camera.position.y, camera.position.z],
       target: t ? [t.x, t.y, t.z] : [0, 0, 0],
+      zoom: camera.zoom,
       lift: liftRef.current || 0,
     };
   }, [camera, camera3DRef, liftRef]);
@@ -397,19 +398,27 @@ function CameraRig({
     resetCamera();
   }, [resetTrigger, resetCamera]);
 
-  useEffect(() => {
+useEffect(() => {
     if (!restoreCamera3D?.position) {
       syncCameraRef();
       return;
     }
     const [px, py, pz] = restoreCamera3D.position;
     camera.position.set(px, py, pz);
+    if (typeof restoreCamera3D.zoom === "number") {
+      camera.zoom = restoreCamera3D.zoom;
+      camera.updateProjectionMatrix();
+    }
     if (controlsRef.current) {
+      const prevDamping = controlsRef.current.enableDamping;
+      controlsRef.current.enableDamping = false;
       if (restoreCamera3D.target) {
         const [tx, ty, tz] = restoreCamera3D.target;
         controlsRef.current.target.set(tx, ty, tz);
       }
       controlsRef.current.update();
+      controlsRef.current.saveState();
+      controlsRef.current.enableDamping = prevDamping;
     }
     if (typeof restoreCamera3D.lift === "number") {
       liftRef.current = restoreCamera3D.lift;
@@ -441,6 +450,7 @@ function CameraRig({
     <OrbitControls
       ref={controlsRef}
       onChange={syncCameraRef}
+      onEnd={syncCameraRef}
       enablePan={false}
       minPolarAngle={0.3}
       maxPolarAngle={Math.PI / 2.3}
@@ -526,7 +536,7 @@ export default function Board3D({
       />
       <RightDragLift onDelta={handleLiftDelta} />
       <Suspense fallback={null}>
-        <group ref={boardGroupRef}>
+        <group ref={boardGroupRef} position={[0, liftRef.current, 0]}>
           {" "}
           {flash?.moveArrow && (
             <MoveArrow
