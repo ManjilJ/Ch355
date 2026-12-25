@@ -574,6 +574,9 @@ export default function ChessLedger() {
   const [boardSize, setBoardSize] = useState(() =>
     savedConfig?.boardSize ?? (isMobileInit ? { w: initW, h: initBoardH } : { w: 486, h: 720 })
   );
+  const [canvas3DSize, setCanvas3DSize] = useState(
+    () => savedConfig?.canvas3DSize ?? (isMobileInit ? { w: Math.max(240, initW - 28), h: 260 } : { w: 454, h: 480 })
+  );
   const [panelSize, setPanelSize] = useState(() =>
     savedConfig?.panelSize ?? (isMobileInit ? { w: initW, h: initPanelH } : { w: 540, h: 760 })
   );
@@ -688,6 +691,21 @@ export default function ChessLedger() {
           }
         }
       } else if (info.action === "resize") {
+        if (info.target === "canvas3d-tr") {
+          setCanvas3DSize({
+            w: Math.max(220, Math.min(1400, (info.origCanvas3DSize?.w || 454) + dx)),
+            h: Math.max(180, Math.min(1200, (info.origCanvas3DSize?.h || 480) - dy)),
+          });
+          return;
+        }
+
+        if (info.target === "canvas3d") {
+          setCanvas3DSize({
+            w: Math.max(220, Math.min(1400, (info.origCanvas3DSize?.w || 454) + dx)),
+            h: Math.max(180, Math.min(1200, (info.origCanvas3DSize?.h || 480) + dy)),
+          });
+          return;
+        }
         if (docked) {
           const panelFirst = dockOrderRef.current === "panel-left";
           if (!stacked) {
@@ -905,6 +923,7 @@ export default function ChessLedger() {
       origPanelPos: snapPanelPos,
       origBoardSize: nextBoardSize,
       origPanelSize: nextPanelSize,
+      origCanvas3DSize: { ...canvas3DSize },
     };
   }
 
@@ -943,6 +962,12 @@ export default function ChessLedger() {
           setPanelPos({ x: 8 + w1 + 10, y: 8 });
           setPanelSize({ w: w2, h: availH });
         }
+        if (window.innerHeight < 600) {
+          setCanvas3DSize({
+            w: Math.max(200, w1 - 28),
+            h: Math.max(180, availH - 150),
+          });
+        }
       } else {
         // Portrait mobile: stacked top/bottom
         const bH = Math.round(availH * 0.62);
@@ -969,11 +994,21 @@ export default function ChessLedger() {
     };
   }, [docked, appScale]);
 
-  function startWindowResize(target, e) {
+function startWindowResize(target, e) {
     if (e.cancelable) e.preventDefault();
     e.stopPropagation();
     setActiveFloat(target);
     const pt = e.touches && e.touches[0] ? e.touches[0] : e;
+
+    let actualCanvas3D = { ...canvas3DSize };
+    if ((target === "canvas3d" || target === "canvas3d-tr") && e.currentTarget?.parentElement) {
+      const r = e.currentTarget.parentElement.getBoundingClientRect();
+      const s = appScale || 1;
+      actualCanvas3D = {
+        w: Math.round(r.width / s),
+        h: Math.round(r.height / s),
+      };
+    }
 
     windowActionRef.current = {
       action: "resize",
@@ -985,6 +1020,7 @@ export default function ChessLedger() {
       origPanelPos: { ...panelPos },
       origBoardSize: { ...boardSize },
       origPanelSize: { ...panelSize },
+      origCanvas3DSize: actualCanvas3D,
     };
   }
 
@@ -1030,7 +1066,8 @@ export default function ChessLedger() {
       setBoardScale(1);
     }
     setPanelScale(1);
-    setSheetScale(1);
+    setSheetScale(1);    
+    setCanvas3DSize({ w: Math.max(200, w - 28), h: Math.max(180, h - 150) });
   }
 
   useEffect(() => { pauseForRef.current = gameMeta.pauseFor; }, [gameMeta.pauseFor]);
@@ -1905,7 +1942,7 @@ export default function ChessLedger() {
     setSetupError("");
   }
 
-async function ensureLibraryIndex() {
+  async function ensureLibraryIndex() {
     if (libraryIndex.length > 0) return libraryIndex;
     if (indexPromiseRef.current) return indexPromiseRef.current;
 
@@ -2013,7 +2050,7 @@ async function ensureLibraryIndex() {
     if (mode !== "library" || !activeGame || !autoNext) return;
     const adj = getAdjacentIndexEntry(activeGame.chsGm.Id);
     if (adj?.entry?.chunk && !chunkCacheRef.current.has(adj.entry.chunk)) {
-      fetchChunk(adj.entry.chunk).catch(() => {});
+      fetchChunk(adj.entry.chunk).catch(() => { });
     }
   }, [mode, activeGame, autoNext, mergedLibraryIndex]);
 
@@ -2060,7 +2097,7 @@ async function ensureLibraryIndex() {
     });
   }
 
-function advanceToNextLibraryGame() {
+  function advanceToNextLibraryGame() {
     const currentGame = activeGameRef.current;
     if (!currentGame) return false;
 
@@ -2095,7 +2132,7 @@ function advanceToNextLibraryGame() {
             setRunning(true);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
       return true;
     }
 
@@ -2377,7 +2414,7 @@ function advanceToNextLibraryGame() {
     [xmode]
   );
 
-async function applyConfig(cfg) {
+  async function applyConfig(cfg) {
     if (!cfg) return;
     setRunning(false);
 
@@ -2393,6 +2430,7 @@ async function applyConfig(cfg) {
     if (cfg.panelPos) setPanelPos(cfg.panelPos);
     if (cfg.boardSize) setBoardSize(cfg.boardSize);
     if (cfg.panelSize) setPanelSize(cfg.panelSize);
+    if (cfg.canvas3DSize) setCanvas3DSize(cfg.canvas3DSize);
     if (typeof cfg.docked === "boolean") setDocked(cfg.docked);
     if (typeof cfg.boardScale === "number") setBoardScale(cfg.boardScale);
     if (typeof cfg.panelScale === "number") setPanelScale(cfg.panelScale);
@@ -2472,6 +2510,7 @@ async function applyConfig(cfg) {
       panelPos,
       boardSize,
       panelSize,
+      canvas3DSize,
       docked,
       boardScale,
       panelScale,
@@ -2519,11 +2558,11 @@ async function applyConfig(cfg) {
     applyConfig(cfg);
   }
 
-const restoredOnceRef = useRef(false);
+  const restoredOnceRef = useRef(false);
   useEffect(() => {
     if (restoredOnceRef.current) return;
     restoredOnceRef.current = true;
-    ensureLibraryIndex(); 
+    ensureLibraryIndex();
     const cfg = readConfig();
     if (cfg) applyConfig(cfg);
   }, []);
@@ -2655,7 +2694,12 @@ const restoredOnceRef = useRef(false);
         .float-resize-handle:hover {
           opacity: 1;
         }
-
+        .float-resize-handle.top-right {
+          top: 0;
+          bottom: auto;
+          cursor: nesw-resize;
+          background: linear-gradient(45deg, transparent 50%, var(--walnut) 50%);
+        }
         .board-col:not(.mode-3d) .board-wrap {
           width: fit-content;
         }
@@ -3419,23 +3463,17 @@ const restoredOnceRef = useRef(false);
             padding: 14px;
             box-sizing: border-box;
           }
-          .board-col.mode-3d {
-            max-width: 100% !important;
-            width: 100% !important;
-          }
           .board-col.mode-3d .board-wrap {
-            width: 100% !important;
-            max-width: 100% !important;
+            max-width: 100%;
             padding: 8px;
             box-sizing: border-box;
             overflow: hidden;
           }
-          .board-col.mode-3d .board-wrap > div,
+          .board-col.mode-3d .board-wrap > div:not(.float-resize-handle),
           .board-col.mode-3d canvas {
             width: 100% !important;
             max-width: 100% !important;
-            height: 240px !important;
-            max-height: 44vh !important;
+            height: 100% !important;
           }
         
           .library-row {
@@ -3461,11 +3499,7 @@ const restoredOnceRef = useRef(false);
             padding: 12px;
             box-sizing: border-box;
           }
-          .board-col.mode-3d .board-wrap > div,
-          .board-col.mode-3d canvas {
-            height: 200px !important;
-            max-height: 52vh !important;
-          }
+
           .scoresheet-body {
             max-height: 45vh;
           }
@@ -3603,27 +3637,53 @@ const restoredOnceRef = useRef(false);
 
                   )}
                 </div>
-                <div className="board-wrap"
+                <div
+                  className="board-wrap"
+                  style={
+                    is3D
+                      ? {
+                        position: "relative",
+                        width: `${canvas3DSize.w}px`,
+                        height: `${canvas3DSize.h}px`,
+                        maxWidth: "100%",
+                        boxSizing: "border-box",
+                      }
+                      : undefined
+                  }
                   onDoubleClick={() => {
                     if (is3D && plies.length > 0) forward();
                   }}
                 >
                   {is3D ? (
-                    <Board3D
-                      board={board}
-                      FILES={FILES}
-                      RANKS={RANKS}
-                      selected={selected}
-                      flash={flash}
-                      gameStatus={gameStatus}
-                      pickSquare={pickSquare}
-                      onDrop={onDrop}
-                      fileIdx={fileIdx}
-                      onDoubleTapForward={forward}
-                      camera3DRef={camera3DRef}
-                      restoreCamera3D={restoreCamera3D}
-                      restoreCameraTick={restoreCameraTick}
-                    />
+                    <>
+                      <Board3D
+                        board={board}
+                        FILES={FILES}
+                        RANKS={RANKS}
+                        selected={selected}
+                        flash={flash}
+                        gameStatus={gameStatus}
+                        pickSquare={pickSquare}
+                        onDrop={onDrop}
+                        fileIdx={fileIdx}
+                        onDoubleTapForward={forward}
+                        camera3DRef={camera3DRef}
+                        restoreCamera3D={restoreCamera3D}
+                        restoreCameraTick={restoreCameraTick}
+                      />
+                      <div
+                        className="float-resize-handle top-right"
+                        onMouseDown={(e) => startWindowResize("canvas3d-tr", e)}
+                        onTouchStart={(e) => startWindowResize("canvas3d-tr", e)}
+                        title="Drag to resize 3D canvas (top-right)"
+                      />
+                      <div
+                        className="float-resize-handle"
+                        onMouseDown={(e) => startWindowResize("canvas3d", e)}
+                        onTouchStart={(e) => startWindowResize("canvas3d", e)}
+                        title="Drag to resize 3D canvas"
+                      />
+                    </>
                   ) : (
                     <div className="board-grid"
                       onDoubleClick={handleBoardDoubleTap}
@@ -4289,7 +4349,7 @@ const restoredOnceRef = useRef(false);
         )}
 
         {/* Game Library Modal */}
-{/* Game Library Modal */}
+        {/* Game Library Modal */}
         {libraryOpen && (
           <div className="modal-backdrop" onClick={() => setLibraryOpen(false)}>
             <div className="modal" style={{ minWidth: 460 }} onClick={(e) => e.stopPropagation()}>

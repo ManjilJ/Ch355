@@ -507,7 +507,7 @@ export default function Board3D({
       camera={{ position: [0, 8, 6], fov: 45 }}
       style={{
         width: "100%",
-        height: 560,
+        height: "100%",
         background: "#4a4137",
         borderRadius: 4,
       }}
