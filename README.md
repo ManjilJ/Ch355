@@ -33,7 +33,7 @@ A vintage, parchment-styled interactive chess scoresheet, analysis board, and pl
 * **🤴 Checkmated King:** The losing King's piece visibly topples over (90°) the moment checkmate is delivered.
 * **🔃 Flip Board:** View the board from either side — flips which color sits at the bottom without affecting game state, move history, or any other feature.
 * **🔍 Scalable Scoresheet (`+` / `-`):** Independently scale the move numbers, moves, and annotation text inside the scoresheet header with dedicated `+` / `-` buttons (70%–180%) for optimal readability alongside the window-level zoom.
-* **👆 Double-Click / Double-Tap Board to Step Forward (`+1 Ply`):** Double-clicking (desktop) or double-tapping (mobile) anywhere on either the 2D or 3D board advances playback by one ply—mirroring the `Right Arrow` key without needing to reach for the **Forward** button.
+* **👆 Double-Click / Double-Tap Board to Step Forward (`+1 Ply`):** Double-clicking (desktop) or double-tapping (mobile) anywhere on either the 2D or 3D board advances playback by one ply—mirroring the `Right Arrow` key without needing to reach for the **Forward** button. 👆 Double-clicking (desktop) or double-tapping (mobile) anywhere over the bordered box containing the board but outside of it undoes the last move or steps backward once.
 
 ---
 

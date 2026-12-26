@@ -3556,7 +3556,11 @@ function startWindowResize(target, e) {
               </div>
             </div>
 
-            <div className="float-window-body" ref={boardBodyRef}>
+            <div className="float-window-body" ref={boardBodyRef} onDoubleClick={(e) => {
+                if (plies.length === 0 || atStart) return;
+                if (e.target.closest(".board-wrap, button, input, a, .countdown")) return;
+                undo();
+              }}>
               <div className="zoom-stage" style={{
                 transform: is3D ? "none" : `scale(${boardScale})`,
                 width: is3D ? "100%" : "fit-content",
